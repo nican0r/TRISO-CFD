@@ -1,0 +1,49 @@
+# S1 Fig. 1 -- SIMULATION (blue line): ORNL MFiX TFM, NOT a measurement.
+# source: S1 = Pannala, Daw, Boyalakuntla & Finney (2006), ORNL/TM-2006/520,
+#   "Process Modeling Phase I Summary Report for the AGR Fuel Development and
+#   Qualification Program", Fig. 1, p. 9 (PDF p. 23).
+# conditions (Fig. 1 caption): UTK cold-mockup spouted bed, 54.5 g of 500 um
+#   ZrO2, inlet air 3000 cm/s (= 30 m/s at the 4 mm orifice), ambient.
+# method: extracted from the PDF's vector paths (exact vertex coordinates),
+#   calibrated on the frame tick marks; script notes/digitize_s1_fig1.py.
+#   y-axis calibration residual <= 4 cm/s; x residual negligible.
+# units: y_m [m] height above the orifice; v_g_m_s [m/s] time-averaged
+#   centerline axial gas velocity.
+# use: model-to-model cross-check only.
+y_m,v_g_m_s
+0.0001,30.95
+0.0006,30.81
+0.0016,30.21
+0.0028,29.55
+0.0037,28.95
+0.0046,28.50
+0.0070,27.61
+0.0082,26.86
+0.0094,25.74
+0.0109,24.32
+0.0121,22.46
+0.0137,20.30
+0.0152,17.91
+0.0170,15.60
+0.0185,13.37
+0.0203,11.44
+0.0222,9.94
+0.0243,8.75
+0.0264,7.86
+0.0285,7.03
+0.0306,6.00
+0.0330,4.73
+0.0355,3.46
+0.0382,2.49
+0.0409,1.74
+0.0439,1.22
+0.0467,0.93
+0.0497,0.70
+0.0527,0.48
+0.0558,0.33
+0.0591,0.18
+0.0621,0.11
+0.0655,0.03
+0.1172,0.03
+0.1215,0.11
+0.1729,0.11

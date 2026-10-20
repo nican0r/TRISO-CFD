@@ -493,9 +493,13 @@ spouted_bed_V_3d_dem:
 operating_point_V:
   U_in_m_s: 30.0              # Inlet (orifice) gas velocity [m/s]
                                # MFiX BC: bc_v_g at the 4 mm orifice MI.
-                               # source: S2 (Zhou et al. 2005, UTK mockup,
-                               #         22.6 L/min at 500 µm — upper end of
-                               #         S2's stable-spouting range).
+                               # source: S1 (ORNL/TM-2006/520) Fig. 1 caption,
+                               #         p. 9: "inlet air flow of 3000 cm/s",
+                               #         54.5 g of 500 um ZrO2, UTK mockup --
+                               #         the only operating point with a
+                               #         measured centerline v_g profile.
+                               #         (= 22.6 actual L/min; ratio to S2's
+                               #         U_ms is in U_over_U_ms below.)
 
   U_sup_m_s: 0.1920            # Superficial velocity in the cylindrical
                                # column at U_in = 30 m/s [m/s]:
@@ -548,6 +552,12 @@ operating_point_V:
 
   U_over_U_ms: 1.88            # U_sup / U_ms = 0.1920 / 0.1019 = 1.883
                                # ≈ 1.9 (rounded in PLAN.md and run_log.csv).
+                               # CAVEAT: S2's 12 L/min is SLPM (S2 Fig. 5)
+                               # with unstated MFC reference conditions.  At
+                               # 0 C / 760 mmHg reference, actual U_ms at
+                               # ~25 C / 740 mmHg is ~13.5 L/min, giving
+                               # U/U_ms ~1.68; at 20 C reference ~1.80.  So
+                               # U/U_ms = 1.7-1.9, inside S2's stable range.
                                # S2 reports stable coherent spouting over
                                # U/U_ms = 1.0–1.9 for 500 µm ZrO₂; 1.88
                                # places Case V at the upper edge of S2's

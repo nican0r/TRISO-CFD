@@ -1,6 +1,7 @@
 """Day-10 V_3d post-processing: time-averaged centerline v_g vs height
-overlay (S1 Fig. 1), inlet-pressure Welch PSD with S2's 17-25 Hz band
-and S1's ~10-11 Hz line, plus a max-CFL check via ``src.cfl_check``.
+overlay (S1 Fig. 1 experiment + ORNL TFM trace), inlet-pressure Welch PSD
+with the unverified 17-25 Hz band attributed to S2, plus a max-CFL check
+via ``src.cfl_check``.
 
 Headless-safe (prefixes MPLBACKEND=Agg if unset).
 """
@@ -26,7 +27,8 @@ from src.post.read_vtk import read_pvd, read_vtu  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_RUN_DIR = REPO_ROOT / "cases" / "V_3d" / "day10"
 DEFAULT_OUT_DIR = REPO_ROOT / "results"
-DEFAULT_DIGITIZED = REPO_ROOT / "data" / "digitized" / "s1_fig1_centerline_vg.csv"
+DEFAULT_DIGITIZED = REPO_ROOT / "data" / "digitized" / "s1_fig1_centerline_vg_exp.csv"
+S2_FIG5_DP = REPO_ROOT / "data" / "digitized" / "s2_fig5_dP_vs_flow.csv"
 P_ATM = 101_325.0
 
 
@@ -120,12 +122,16 @@ def plot_centerline_vg(pvd_path: Path, out_path: Path,
 
     fig, ax = plt.subplots(figsize=(7.0, 5.0))
     ax.plot(v_mean, y_bins, lw=1.8, color="C0", label="V_3d simulation (time-avg)")
-    digitized_label = None
     if digitized_csv is not None and digitized_csv.exists():
         df = pd.read_csv(digitized_csv, comment="#")
-        digitized_label = f"S1 Fig. 1 (digitized, placeholder)"
-        ax.plot(df["v_g_m_s"], df["y_m"], "o--", color="C3", lw=1.2, ms=4,
-                label=digitized_label)
+        ax.plot(df["v_g_m_s"], df["y_m"], "o", color="C3", ms=5,
+                label="S1 Fig. 1 experiment (Prandtl probe)")
+        # ORNL's own TFM trace from the same figure, if digitized alongside.
+        sim_csv = digitized_csv.with_name(digitized_csv.name.replace("_exp", "_sim"))
+        if sim_csv != digitized_csv and sim_csv.exists():
+            ds = pd.read_csv(sim_csv, comment="#")
+            ax.plot(ds["v_g_m_s"], ds["y_m"], "--", color="C3", lw=1.0,
+                    alpha=0.7, label="S1 Fig. 1 ORNL TFM (model)")
     if u_in_m_s:
         ax.axvline(u_in_m_s, color="k", lw=0.5, ls=":", alpha=0.5,
                    label=f"orifice jet U_in = {u_in_m_s:.0f} m/s")
@@ -155,8 +161,9 @@ def plot_centerline_vg(pvd_path: Path, out_path: Path,
 
 
 def plot_inlet_psd(run_dir: Path, out_path: Path, t_startup_s: float = 1.0,
-                   monitor_dt_s: float = 1.0e-3) -> dict:
-    p_in = read_monitor(run_dir / "V_3D_P_INLET.csv").dropna()
+                   monitor_dt_s: float = 1.0e-3, prefix: str = "V_3D",
+                   label: str = "V_3d (Day 10, ORNL/UTK)") -> dict:
+    p_in = read_monitor(run_dir / f"{prefix}_P_INLET.csv").dropna()
     mask = p_in.index.to_numpy() >= t_startup_s
     sig = p_in.loc[mask, "p_g"].to_numpy() - P_ATM
     t_window_s = float(p_in.index[-1] - t_startup_s)
@@ -165,15 +172,19 @@ def plot_inlet_psd(run_dir: Path, out_path: Path, t_startup_s: float = 1.0,
 
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     ax.semilogy(res.freqs_hz, res.psd, lw=1.0, color="C0")
-    ax.axvspan(17.0, 25.0, color="C3", alpha=0.12, label="S2 band 17-25 Hz")
-    ax.axvline(10.5, color="C2", lw=1.0, ls="--", label="S1 ~10-11 Hz")
+    # No confirmed measured frequency exists for this rig and operating
+    # point: the 17-25 Hz band is not in the S2 proceedings text, and S1
+    # Fig. 2 is a different rig (ORNL 2-inch, N2, 675-1675 K).  Shown for
+    # orientation only; see notes/benchmarks.md.
+    ax.axvspan(17.0, 25.0, color="C3", alpha=0.12,
+               label="17-25 Hz (attributed to S2; unverified)")
     ax.axvline(res.dominant_hz, color="k", lw=1.0, ls=":",
                label=f"peak = {res.dominant_hz:.1f} Hz")
     ax.set_xlim(0.0, 100.0)
     ax.set_xlabel("frequency [Hz]")
     ax.set_ylabel(r"PSD of $P_{inlet} - P_{atm}$ [Pa$^2$/Hz]")
     ax.set_title(
-        f"V_3d (Day 10, ORNL/UTK): inlet-pressure PSD\n"
+        f"{label}: inlet-pressure PSD\n"
         f"(window: t in [{t_startup_s:.2f}, {p_in.index[-1]:.2f}] s, "
         f"{t_window_s:.2f} s span)",
         fontsize=10,
@@ -191,9 +202,11 @@ def plot_inlet_psd(run_dir: Path, out_path: Path, t_startup_s: float = 1.0,
     }
 
 
-def plot_dp_and_inventory(run_dir: Path, dp_out: Path, inv_out: Path) -> dict:
-    p_in = read_monitor(run_dir / "V_3D_P_INLET.csv")
-    p_top = read_monitor(run_dir / "V_3D_P_TOP_BED.csv")
+def plot_dp_and_inventory(run_dir: Path, dp_out: Path, inv_out: Path,
+                          prefix: str = "V_3D",
+                          label: str = "V_3d (Day 10, ORNL/UTK)") -> dict:
+    p_in = read_monitor(run_dir / f"{prefix}_P_INLET.csv")
+    p_top = read_monitor(run_dir / f"{prefix}_P_TOP_BED.csv")
     df = pd.DataFrame({
         "P_inlet_gauge_Pa": p_in["p_g"] - P_ATM,
         "P_top_gauge_Pa": p_top["p_g"] - P_ATM,
@@ -206,11 +219,20 @@ def plot_dp_and_inventory(run_dir: Path, dp_out: Path, inv_out: Path) -> dict:
               label=r"$P_{top\,bed}-P_{atm}$")
     ax_p.axhline(0.0, color="k", lw=0.5, ls="--", alpha=0.4)
     ax_p.set_ylabel("gauge pressure [Pa]")
-    ax_p.set_title("Case V_3d (Day 10, ORNL/UTK): bed pressures at U = 30 m/s")
+    ax_p.set_title(f"Case {label}: bed pressures at U = 30 m/s")
     ax_p.legend(loc="best", fontsize=9)
     ax_p.grid(True, alpha=0.3)
     ax_dp.plot(df.index, df["dP_bed_Pa"], lw=1.0, color="C2")
     ax_dp.axhline(0.0, color="k", lw=0.5, ls="--", alpha=0.4)
+    if S2_FIG5_DP.exists():
+        # S2 measured bed dP (positive, inlet minus top) over 12-17.2 SLPM,
+        # i.e. BELOW our 30 m/s flow; plotted with this panel's top-minus-
+        # inlet sign convention as a secondary, extrapolated reference.
+        s2 = pd.read_csv(S2_FIG5_DP, comment="#")
+        s2 = s2[s2["Q_slpm"] >= 12.0]  # drop the sub-U_ms point
+        ax_dp.axhspan(-s2["dP_Pa"].max(), -s2["dP_Pa"].min(), color="C3",
+                      alpha=0.12, label="S2 Fig. 5 measured, 12-17 SLPM (53.9 g)")
+        ax_dp.legend(loc="best", fontsize=8)
     ax_dp.set_xlabel("time [s]")
     ax_dp.set_ylabel(r"$\Delta P_{bed}$ [Pa]")
     ax_dp.grid(True, alpha=0.3)
@@ -219,7 +241,15 @@ def plot_dp_and_inventory(run_dir: Path, dp_out: Path, inv_out: Path) -> dict:
     plt.close(fig)
     df.to_csv(dp_out.with_suffix(".csv"))
 
-    inv = read_monitor(run_dir / "V_3D_SOLIDS_INVENTORY.csv")
+    inv_path = run_dir / f"{prefix}_SOLIDS_INVENTORY.csv"
+    if not inv_path.exists():
+        # Some decks (e.g. Day-11 DEM) define no inventory monitor.
+        return {
+            "dP_min": float(df["dP_bed_Pa"].min()),
+            "dP_max": float(df["dP_bed_Pa"].max()),
+            "retention_final": None,
+        }
+    inv = read_monitor(inv_path)
     col = next(c for c in inv.columns if c.startswith("ep_s"))
     inv_df = inv.rename(columns={col: "ep_s_vol_m3"}).dropna()
     inv_df["frac_retained"] = inv_df["ep_s_vol_m3"] / inv_df["ep_s_vol_m3"].iloc[0]
@@ -228,7 +258,7 @@ def plot_dp_and_inventory(run_dir: Path, dp_out: Path, inv_out: Path) -> dict:
     ax.axhline(0.95, color="r", lw=0.5, ls="--", label="95% retention floor")
     ax.set_xlabel("time [s]")
     ax.set_ylabel("solids inventory / inventory(0) [-]")
-    ax.set_title("V_3d (Day 10, ORNL/UTK): solids inventory retention")
+    ax.set_title(f"{label}: solids inventory retention")
     ax.grid(True, alpha=0.3)
     ax.legend(loc="best", fontsize=9)
     fig.tight_layout()

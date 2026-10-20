@@ -12,6 +12,25 @@ or PIC — if the measurement reports 17-25 Hz, any valid simulation must
 reproduce 17-25 Hz.  By contrast, a TFM-predicted centerline v_g from
 S1 overlaid on your PIC result is a model cross-check, not validation.
 
+> **Source audit 2026-10-16.** S1 and S2 were re-read from the PDFs, and
+> both data figures were digitized from their vector paths
+> (`data/digitized/README.md`). Findings:
+> - **S1 Fig. 1** contains both an experiment (red, Prandtl probe, UTK
+>   mockup, 54.5 g, 3000 cm/s inlet) and the ORNL TFM (blue). It is the
+>   **only measured dataset at our operating point**, and it is the
+>   source of the 30 m/s inlet velocity.
+> - **S1 Fig. 2** is the ORNL 2-inch coater with 8 SLPM N₂ at 675–1675 K,
+>   measuring about 14.1 → 11.8 Hz. That is a different rig, gas and
+>   temperature, so it is not an ambient-air target. The "~10–11 Hz near
+>   600 K" figure quoted earlier was a misreading.
+> - **S2** (the 6-page proceedings copy) gives U_ms = 12 SLPM (Fig. 5,
+>   53.9 g), the ΔP-vs-flow curve over 11.8–17.2 SLPM, and the stable
+>   range 1.0 ≤ U/U_ms ≤ 1.9 (unstable carry-over above 2). It does **not**
+>   contain "17–25 Hz over U/U_ms = 1.3–2.3". That band's source is
+>   unverified; possibly the full paper or Zhou–Finney 2012.
+> - There is currently **no confirmed measured frequency target** for
+>   Case V.
+
 ---
 
 ## 1. Benchmark-paper catalog
@@ -21,8 +40,8 @@ experimental; "S" = simulation; "E+S" = both in the same paper.
 
 | ID | Full reference | Type | Role in this project |
 |---|---|---|---|
-| **S1** | ORNL/TM-2006/520, "UTK/ORNL coater validation study" (ORNL technical memorandum, 2006). | E+S | Mixed TFM-modelling + validation data report.  Fig. 1 (centerline v_g) and Fig. 2 (ORNL 2-inch coater pressure spectrum, ~10-11 Hz near 600 K) are the headline validation targets; Table 1 lists TFM closures (`phi=15°`, `ep_star=0.42`, LUN_1984 PDE). |
-| **S2** | Zhou, Bruns, Finney, Daw et al., "Hydrodynamic correlations from cold mockup spouted beds for nuclear fuel particle coating" (UTK/ORNL cold mockup, AIChE 2005; follow-up Zhou-Finney 2012). | E | Experimental UTK rig (500 µm ZrO₂, air at ~25 °C, 54.5 g inventory, D_c=50 mm / D_i=4 mm / 60° cone).  Reports a **17-25 Hz** pressure-pulsation band over U/U_ms = 1.3-2.3.  This is the strongest experimental anchor for Case V. |
+| **S1** | Pannala, Daw, Boyalakuntla & Finney, "Process Modeling Phase I Summary Report for the AGR Fuel Development and Qualification Program," ORNL/TM-2006/520, 2006. | E+S | Fig. 1: centerline v_g in the UTK mockup at 30 m/s and 54.5 g. **Experiment (Prandtl probe) plus ORNL TFM**; this is the primary Case V target. Fig. 2: inlet-pressure cycle frequency in the **ORNL 2-inch coater** (8 SLPM N₂, 675–1675 K, about 14.1 → 11.8 Hz). Exp + sim, but not comparable to ambient air. Table 1: TFM closures (`phi=15°`, `ep_star=0.42`, LUN_1984 PDE). |
+| **S2** | Zhou, Bruns, Finney, Daw et al., "Hydrodynamic correlations from cold mockup spouted beds for nuclear fuel particle coating" (UTK/ORNL cold mockup, AIChE 2005; follow-up Zhou-Finney 2012). | E | Experimental UTK rig (500 µm ZrO₂, humidified air 70–79 °F, D_c=50 mm / D_i=4 mm / 60° cone). Measured: U_ms = 12 SLPM (Fig. 5, 53.9 g); ΔP vs flow 11.8–17.2 SLPM (Fig. 5); U_mf vs d_p (Fig. 4); stable spouting 1.0–1.9 U/U_ms, carry-over above 2. The **17–25 Hz** band attributed here earlier is **not in the proceedings text** (audit 2026-10-16) and is unverified. |
 | **Pannala07** | Pannala, Daw, Finney, Boyalakuntla, Syamlal, O'Brien, "Simulating the dynamics of spouted-bed nuclear fuel coaters," *Chem. Vapor Deposition* 13(9):481, 2007.  DOI 10.1002/cvde.200606562. | S | ORNL TFM in MFiX, **2D axisymmetric cylindrical**.  Reports 12 Hz dominant pulsation for 500 µm ZrO₂.  Simulation-only paper; cross-check, not validation. |
 | **Conry26** | Conry, Chuahy, Oyedeji, Finney, Heldt, López-Honorato, "Development of a coupled experimental-computational approach for engineering optimization of spout-fluidized bed particle coating systems," *Nucl. Eng. Des.* 456:115009, 2026.  DOI 10.1016/j.nucengdes.2026.115009. | E+S | Modern ORNL CFD-DEM paper with PIV validation of spout and annulus velocity fields.  PIV data is the experimental anchor; CFD-DEM part is methodological precedent for Days 11-12. |
 | **Marshall17** | Marshall, "Spouted bed design considerations for coated nuclear fuel particles," *Powder Technology* 316:421-425, 2017.  DOI 10.1016/j.powtec.2017.01.008.  INL/CON-15-36799, free on OSTI purl/1367510. | S | **Design paper, not a simulation paper.**  CPFD Barracuda VR (MP-PIC) is invoked once, qualitatively, to confirm pulsatory spouting.  No PSD frequency, ΔP curve, U_ms, mesh, or closure parameters are reported.  Geometry (D_c=152 mm, curvilinear 22°-116°, multi-port nozzle) differs fundamentally from Case V.  **Methodological precedent only.** |
@@ -151,9 +170,10 @@ near-axis mis-classification (see `notes/day10_summary.md`).
    state: "comparison invalid due to STL F_AT mis-classification; see
    day10_summary.md §Known issue."  Alternatively, remove the overlays
    from these specific figures and keep only the simulated curve.
-2. The digitized S1 Fig. 1 trace in `data/digitized/s1_fig1_centerline_vg.csv`
-   is a placeholder.  Re-digitize from the original figure before final
-   REPORT.md.
+2. **~~Placeholder S1 Fig. 1 trace.~~  RESOLVED 2026-10-16.**  Replaced by
+   vector-exact digitizations `s1_fig1_centerline_vg_{exp,sim}.csv`.
+   Day-10/11 centerline figures made before that date used the invented
+   placeholder and are not validation evidence.
 
 ---
 
@@ -181,11 +201,12 @@ inventory, spout/fountain structure from VTP particle output.
 
 | Observable | Benchmark | Strength | Notes |
 |---|---|---|---|
-| Inlet-pressure PSD peak frequency | **S2 17-25 Hz band** | Direct experimental anchor | S2 is the UTK rig measurement at your exact geometry/particles/gas.  This is the strongest Case V anchor. |
-| Inlet-pressure PSD peak frequency | **S1 Fig. 2 ~10-11 Hz** | Direct experimental anchor | **Only valid if S1 Fig. 2 is a pressure-sensor measurement, not TFM output.**  Audit item below. |
-| Centerline v_g(y) | S1 Fig. 1 | Direct exp. anchor (**conditional**) | **Only valid if S1 Fig. 1 is PIV/LDV measurement.**  If S1 Fig. 1 is a TFM simulation, it drops to model-to-model cross-check.  Audit item below. |
+| Centerline v_g(y), z = 13–41 mm | **S1 Fig. 1 experiment** (`s1_fig1_centerline_vg_exp.csv`) | **Direct experimental anchor (primary)** | Prandtl probe, UTK mockup, 30 m/s, 54.5 g: same operating point. The probe biases readings upward (S1 p. 9). |
+| Centerline v_g(y) | S1 Fig. 1 ORNL TFM (`..._sim.csv`) | Model-to-model cross-check | Same figure, blue line. |
+| Inlet-pressure PSD peak frequency | "17–25 Hz" attributed to S2 | **Unverified** | Not in the S2 proceedings text. Do not claim agreement until the source is found. |
+| Inlet-pressure PSD peak frequency | S1 Fig. 2 | **Not valid** | Different rig (ORNL 2-inch), gas (N₂), flow (8 SLPM) and temperature (≥ 675 K). |
 | Spout and annulus velocity fields | Conry26 PIV | Direct experimental anchor | Modern ORNL PIV; comparable at bulk-field level. |
-| ΔP(U) curve, bed expansion | S2 operating-point data | Direct experimental anchor | Model-neutral: pressure drop is a measurement. |
+| Bed ΔP | S2 Fig. 5 (`s2_fig5_dP_vs_flow.csv`) | Experimental, **secondary** | Measured only up to 17.2 SLPM, below our 22.6 actual L/min, so comparing means extrapolating. 53.9 g inventory. SLPM reference conditions are not stated. |
 | Pulsatory regime confirmation | Marshall17 (qualitative) | Methodological precedent | Marshall confirms pulsatory is the operative TRISO-coater regime.  Note the thesis-framing tension: Case V operates at U/U_ms=1.9 (above U_ms, coherent spouting), while Marshall17 operates below U_ms (pulsatory).  Resolve before using Marshall17 as a regime anchor. |
 | PSD peak frequency | **MB10 pressure spectra from INL 6-inch coater** | Scaled experimental | Requires paywalled MB10 access + Glicksman scaling between MB10's hot Ar/H₂ at 1400 °C and Case V's cold air at 25 °C. |
 | 12 Hz axisymmetric mode | Pannala07 TFM | Model-to-model cross-check | Two different models (TFM axi, PIC 3D) of the same physical system should agree on bulk pulsation to within ~2× factor.  Not a validation. |
@@ -201,11 +222,10 @@ inventory, spout/fountain structure from VTP particle output.
 
 **Open audit items:**
 
-1. **Classify every S1 figure as "exp" or "sim."**  Each digitized
-   trace in `data/digitized/` must carry a provenance line: *"S1 Fig. N,
-   {exp PIV/pressure-sensor | TFM simulation output}, section X.Y of
-   ORNL/TM-2006/520."*  Without this, PIC-vs-S1 comparisons risk
-   silently drifting from validation to model-to-model.
+1. **~~Classify every S1 figure as "exp" or "sim."~~  RESOLVED 2026-10-16.**
+   Figs. 1 and 2 each carry both. Fig. 1's experiment is the UTK mockup;
+   Fig. 2's is the ORNL 2-inch coater. See the source-audit box at the
+   top of this file.
 2. **~~Confirm stub topology.~~  RESOLVED (Day-10 R1).**  The Day-10
    R1 NETL-clone redesign extended `L_stub_m` to `2.0e-2` (= 20 mm =
    10 × R_i) and switched to a uniform 2 mm Cartesian mesh with the MI
@@ -252,7 +272,7 @@ time distribution, gas-phase fields.
 | Observable | Benchmark | Strength | Notes |
 |---|---|---|---|
 | Spout and fountain velocity fields | Conry26 PIV | Direct experimental anchor | Same ORNL vessel class, modern PIV; this is the strongest Day 11-12 anchor. |
-| Pressure PSD peak frequency | S2 17-25 Hz | Direct experimental anchor | If gas-phase pressure signal is logged alongside DEM. |
+| Pressure PSD peak frequency | "17–25 Hz" attributed to S2 | **Unverified** | See the source-audit box at the top; no confirmed frequency target. |
 | Pulsatory-regime pressure dynamics | Banerjee18 MFiX-DEM validation | Model-to-model cross-check | Same MFiX-DEM framework; validates the methodology. |
 | Methodology | Marshall17 (MP-PIC-on-TRISO), Conry26 (CFD-DEM-on-ORNL) | Methodological precedent | Modern ORNL and INL both use particle-based methods; literature cover. |
 | Particle residence time distribution | Conry26 particle tracks (if reported) | Direct cross-check | Conry's CFD-DEM output is the closest-method comparator. |
@@ -318,14 +338,11 @@ circulation time, pulsation frequency, bed expansion.
 These apply to every Case V run from Day 10 onwards and need to be
 resolved before the final REPORT.md:
 
-1. **Audit S1's figure provenance.**  Each S1 figure needs a one-line
-   label: "experimental measurement at {UTK | ORNL 2-inch coater} rig"
-   or "TFM simulation output."  Without this, PIC/DEM comparisons to S1
-   silently drift from validation to model-to-model.  Add to
-   `data/digitized/README.md`.
-2. **Re-digitize placeholder validation traces.**  `s1_fig1_centerline_vg.csv`
-   is a shape-only placeholder; must be re-digitized before any
-   quantitative claim.
+1. **~~Audit S1's figure provenance.~~  RESOLVED 2026-10-16.**  See the
+   source-audit box at the top and `data/digitized/README.md`.
+2. **~~Re-digitize placeholder validation traces.~~  RESOLVED 2026-10-16.**
+   S1 Fig. 1 (exp + sim) and S2 Fig. 5 are digitized from vector paths
+   (`notes/digitize_s1_fig1.py`, `notes/digitize_s2_fig5.py`).
 3. **~~Document the U_ms correlation.~~  RESOLVED (2026-10).**  See
    `params/geometry.yaml` `operating_point_V` block (lines 371-478):
    `U_ms = 0.1019 m/s` is S2's **direct experimental measurement**
@@ -339,8 +356,10 @@ resolved before the final REPORT.md:
    describes INL operation as pulsatory (below U_ms); Case V's current
    operating-point description is "coherent spouting at 1.88×U_ms"
    (`params/geometry.yaml:operating_point_V.U_over_U_ms`). S2 reports
-   stable coherent spouting across U/U_ms ∈ [1.0, 1.9], so 1.88 is at
-   the upper edge of S2's stable range — distinct from Marshall17's
+   stable coherent spouting across U/U_ms ∈ [1.0, 1.9] (carry-over above
+   2), so 1.88 is at the upper edge of S2's stable range. S2's U_ms is in
+   SLPM with unstated reference conditions; in actual L/min the ratio is
+   about 1.7–1.9. Either way this is distinct from Marshall17's
    below-U_ms pulsatory regime. The thesis framing should cite S2's
    stable-spouting band, not Marshall17's pulsatory regime.
 5. **PIC closure substitution note.**  When citing S1 Table 1 TFM
@@ -349,7 +368,11 @@ resolved before the final REPORT.md:
    (`ep_star` via `des_epg_clip` only) and which are dead parameters
    from the TFM path (`phi`, `c_e`).  See `src/make_case.py:build_V_3d_params`
    docstring for the current substitution.
-6. **MB10 institutional access.**  Marshall & Barnes 2010 is the only
+6. **Find the source of the "17–25 Hz over U/U_ms = 1.3–2.3" band.**
+   It is not in the S2 proceedings text. Candidates: the full S2
+   paper, Zhou–Finney 2012, Pannala et al. 2004. Until it is found,
+   Case V has no confirmed measured frequency target.
+7. **MB10 institutional access.**  Marshall & Barnes 2010 is the only
    Marshall-adjacent paper with quantitative pressure spectra.  Attempt
    access via institutional ASME subscription.
 
@@ -361,9 +384,11 @@ The defensible Case V validation story after Day 13:
 
 > *"The MFiX-{PIC|DEM} spouted-bed model is validated against the
 > UTK/ORNL cold-mockup experimental dataset (S2, Zhou et al. 2005;
-> S1 experimental figures, ORNL/TM-2006/520) via (a) inlet-pressure
-> PSD peak frequency, (b) spout and annulus velocity fields vs Conry
-> et al. 2026 PIV, and (c) bed pressure drop vs U.  Physical
+> S1 Fig. 1 experiment, ORNL/TM-2006/520) via (a) centerline axial gas
+> velocity in the spout (S1 Fig. 1, Prandtl probe), (b) spout and
+> annulus velocity fields vs Conry et al. 2026 PIV, and (c) bed
+> pressure drop (S2 Fig. 5, extrapolated).  Inlet-pressure PSD
+> frequency is reported but has no confirmed measured target.  Physical
 > parameters (particle, geometry, operating point) are sourced from
 > the same experimental papers.  MP-PIC closure values follow NETL's
 > `tutorials/pic/spouted_bed_3d` reference template, consistent with

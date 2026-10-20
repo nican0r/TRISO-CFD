@@ -1,66 +1,48 @@
 # Digitized validation data
 
-Digitized traces from published figures used as validation targets for the
-Case V (ORNL/UTK cold-mockup) CFD runs. Each CSV is labelled with the source
-figure in its header.
+Traces digitized from published figures, used as validation targets for the
+Case V (UTK cold-mockup) CFD runs. Every CSV header names its source figure,
+conditions and method.
+
+Both source figures are embedded in their PDFs as **vector graphics**. The
+values below therefore come from the exact path coordinates, calibrated on
+the figure's own tick marks or frame, and not from pixel picking. The
+scripts in `notes/` regenerate the CSVs from the PDF page (audit 2026-10-16).
 
 ## Files
 
-| File | Source figure | Observable | Provenance (per `notes/benchmarks.md` §4 audit) | Status |
+| File | Source | Observable | Measured or simulated | Script |
 |---|---|---|---|---|
-| `s1_fig1_centerline_vg.csv` | S1 (ORNL/TM-2006/520, Collins et al. 2006), Fig. 1 | Centerline axial gas velocity vs height above orifice | **UNKNOWN — audit pending.** Could be (a) an experimental PIV/LDV measurement at the UTK/ORNL cold-mockup rig, OR (b) a TFM simulation output overlaid on experiment. This distinction determines validation strength: if (a), PIC/DEM comparisons constitute direct experimental validation; if (b), the comparison is model-to-model cross-check only. See `notes/benchmarks.md` §4 audit item 1. | **PLACEHOLDER** — shape-only stub, numeric values are NOT authentic digitizations; must be re-digitized from original figure before any quantitative claim. |
-| `s2_fig_psd_peaks.csv` | S2 (Zhou et al. 2005, UTK/ORNL cold-mockup), summary of inlet-pressure spectral peaks | Spectral peak frequency band 17–25 Hz over U/U_ms = 1.3–2.3 | **Experimental** — pressure sensor on the UTK cold-mockup rig (500 µm ZrO₂, air ~25 °C, D_c=50 mm / D_i=4 mm / 60° cone). Model-neutral measurement; any valid simulation of this geometry must reproduce 17–25 Hz. | Tabulated band only (not a continuous trace). |
+| `s1_fig1_centerline_vg_exp.csv` | S1 (Pannala et al. 2006, ORNL/TM-2006/520) Fig. 1, p. 9 | Time-averaged centerline axial gas velocity vs height above the orifice; 7 points, z = 12.8–40.9 mm | **Experiment.** Prandtl static probe in the UTK mockup, 54.5 g of 500 µm ZrO₂, air, 30 m/s inlet | `notes/digitize_s1_fig1.py` |
+| `s1_fig1_centerline_vg_sim.csv` | Same figure | Same quantity, 0–173 mm | **Simulation** (ORNL MFiX TFM). Model-to-model cross-check only | `notes/digitize_s1_fig1.py` |
+| `s2_fig5_dP_vs_flow.csv` | S2 (Zhou et al. 2005, AIChE paper 284f) Fig. 5, p. 6 | Mean bed ΔP vs flow, 11.8–17.2 SLPM (U_ms = 12 SLPM at the ΔP minimum) | **Experiment.** UTK mockup, 60° cone, **53.9 g**, air | `notes/digitize_s2_fig5.py` |
 
-> **Note:** `s2_fig_psd_peaks.csv` is listed in `notes/benchmarks.md` but was not present in
-> `data/digitized/` at the time of this audit (2026-10-08). It appears in descriptions only.
-> Add it when the S2 paper table is formally digitized.
+**Primary target:** `s1_fig1_centerline_vg_exp.csv`. It is the only
+measured dataset at our operating point (30 m/s, 54.5 g).
 
-## Known Limitations
+## Limitations
 
-1. **`s1_fig1_centerline_vg.csv` is a SHAPE-ONLY PLACEHOLDER.**
-   The file reproduces the qualitative shape of S1 Fig. 1 (axial jet decay from
-   ~30 m/s at the orifice down to ~0.5 m/s in the freeboard) but the numeric
-   values are NOT authentic digitizations. This file exists so Day-10 overlay
-   plots can render end-to-end (`fig_d10_V_3d_centerline_vg.png`). It is NOT
-   a validation target. The file header and the figure caption both reflect
-   this status. **Re-digitize from the original ORNL/TM-2006/520 figure before
-   any quantitative claim in REPORT.md.**
+1. **Centerline velocity (S1 Fig. 1, experiment)**
+   - S1 (p. 9) warns that the probe biases the readings: it opens an upward
+     "bypass" channel for the gas, so no reading was taken at z = 0.
+   - All seven points lie inside the bed (the cone top is at about 40 mm).
+     There are no measured points in the fountain or freeboard.
+   - Compare within the measured span only. Do not extrapolate.
+2. **Bed ΔP (S2 Fig. 5)**
+   - Flows are in SLPM. S2 does not state the flow controller's reference
+     conditions, so converting to actual L/min carries a ~3–12% uncertainty.
+   - The measured range stops at about 17 SLPM. Our 22.6 actual L/min case
+     sits beyond it, so any comparison is an extrapolation.
+   - The inventory was 53.9 g, versus 54.5 g in our case.
+3. **No confirmed frequency target**
+   - The "17–25 Hz over U/U_ms = 1.3–2.3" band attributed to S2 is not in
+     the S2 proceedings text (the abstract gives trends only). Its source is
+     unverified.
+   - S1 Fig. 2 (about 14.1 → 11.8 Hz over 675–1675 K) comes from the ORNL
+     2-inch coater with 8 SLPM N₂. That is a different rig, gas and
+     temperature, so it is not a target for the ambient-air case.
+   - See `notes/benchmarks.md`.
 
-2. **S1 figure provenance is unresolved.**
-   Whether S1 Fig. 1 (centerline axial gas velocity) is an experimental
-   PIV/LDV measurement at the UTK cold-mockup rig or a TFM simulation output
-   overlaid on experiment has NOT YET BEEN AUDITED against the original
-   ORNL/TM-2006/520 document. This is an open audit item in
-   `notes/benchmarks.md` §4 (item 1). The validation strength of any
-   PIC/DEM comparison to this trace depends entirely on resolving this:
-   - If S1 Fig. 1 is **experimental**: comparison = direct experimental anchor
-     (highest validation strength).
-   - If S1 Fig. 1 is **TFM simulation**: comparison = model-to-model
-     cross-check only (low validation strength; methodological consistency, not
-     validation).
-   **Do not claim experimental validation against S1 Fig. 1 until this is
-   resolved.**
-
-3. **`s2_fig_psd_peaks.csv` not yet committed.**
-   Described in `notes/benchmarks.md` §1 table and listed in earlier README
-   versions, but the file does not exist in this directory as of 2026-10-08.
-   The S2 pressure-pulsation band (17–25 Hz) is referenced in
-   `src/post/plot_V_3d_day10.py` as a hard-coded band overlay; formalize it
-   as a CSV when S2 data is formally tabulated.
-
-4. **Re-digitization required before REPORT.md.**
-   Per `notes/benchmarks.md` §4 item 2: `s1_fig1_centerline_vg.csv` must be
-   re-digitized from the original figure (using a tool such as WebPlotDigitizer
-   or equivalent) before any quantitative accuracy claim is published.
-
-## Usage
-
-These CSVs are consumed by `src/post/plot_V_3d_day10.py` for the Day-10
-overlay figures. The post-processor reads `s1_fig1_centerline_vg.csv` via
-the `--digitized` argument (default: `data/digitized/s1_fig1_centerline_vg.csv`)
-and overlays it on the simulated centerline v_g profile with the label
-`"S1 Fig. 1 (digitized, placeholder)"`.
-
-Because the placeholder data are not authentic digitizations, the Day-10
-overlay figure (`fig_d10_V_3d_centerline_vg.png`) is a pipeline demonstration
-only, not a validation figure. The figure caption states this explicitly.
+The former `s1_fig1_centerline_vg.csv` was an invented shape-only
+placeholder. It has been deleted. Figures made with it before 2026-10-16
+(Day 10/11 centerline overlays) are not validation evidence.

@@ -1,0 +1,22 @@
+# S1 Fig. 1 -- EXPERIMENT (red markers).
+# source: S1 = Pannala, Daw, Boyalakuntla & Finney (2006), ORNL/TM-2006/520,
+#   "Process Modeling Phase I Summary Report for the AGR Fuel Development and
+#   Qualification Program", Fig. 1, p. 9 (PDF p. 23).
+# conditions (Fig. 1 caption): UTK cold-mockup spouted bed, 54.5 g of 500 um
+#   ZrO2, inlet air 3000 cm/s (= 30 m/s at the 4 mm orifice), ambient.
+# method: extracted from the PDF's vector paths (exact vertex coordinates),
+#   calibrated on the frame tick marks; script notes/digitize_s1_fig1.py.
+#   y-axis calibration residual <= 4 cm/s; x residual negligible.
+# units: y_m [m] height above the orifice; v_g_m_s [m/s] time-averaged
+#   centerline axial gas velocity.
+# measurement: Prandtl static probe inserted vertically from above (S1 p. 8).
+#   S1 p. 9: readings are biased by the probe, which opens an upward bypass
+#   channel for the gas; z = 0 was not measured for this reason.
+y_m,v_g_m_s
+0.0128,26.64
+0.0173,22.32
+0.0218,19.11
+0.0258,13.07
+0.0303,7.26
+0.0349,3.84
+0.0409,1.90

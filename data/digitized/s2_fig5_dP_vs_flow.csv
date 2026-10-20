@@ -1,0 +1,26 @@
+# S2 Fig. 5 -- EXPERIMENT: bed pressure drop vs gas flow rate, U_ms measurement.
+# source: S2 = Zhou, Bruns, Finney, Daw, Pannala & McCollum (2005),
+#   "Hydrodynamic Correlations with Experimental Results from Cold Mockup
+#   Spouted Beds for Nuclear Fuel Particle Coating", AIChE Annual Meeting,
+#   paper 284f, Fig. 5, p. 6.
+# conditions: UTK mockup, 60 deg cone, D_c = 50 mm, D_i = 4 mm, 53.9 g of
+#   0.5 mm ZrO2 (NOT 54.5 g), humidified air 70-79 F, ~740 mmHg.  Flow was
+#   stepped down from full spouting; minimum dP marks U_ms = 12 SLPM.
+# units: Q_slpm [standard L/min; MFC reference conditions NOT stated in S2];
+#   dP_Pa [Pa] mean bed pressure drop (1 kHz for 1 min per point).
+# method: marker centres from the PDF's vector paths, calibrated on the
+#   plot-area frame; script notes/digitize_s2_fig5.py.  Exact to < 0.5 Pa.
+# note: the highest point is ~17 SLPM; our 30 m/s case (22.6 actual L/min)
+#   lies beyond the measured range.
+Q_slpm,dP_Pa
+11.80,1058.4
+12.00,1004.8
+12.21,1007.3
+12.41,1008.9
+12.79,1016.3
+13.20,1022.9
+13.61,1032.1
+14.39,1052.7
+16.41,1119.5
+16.82,1133.6
+17.19,1147.6

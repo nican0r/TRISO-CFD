@@ -184,10 +184,11 @@ def plot_inlet_psd(run_dir: Path, out_path: Path, t_startup_s: float = 0.5,
 
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     ax.semilogy(res.freqs_hz, res.psd, lw=1.0, color="C0")
-    # S1 Fig. 2: ~10-11 Hz (ORNL 2-inch coater, 600 K ambient).
-    # S2: 17-25 Hz over U/U_ms = 1.3-2.3 (UTK mockup).
-    ax.axvspan(17.0, 25.0, color="C3", alpha=0.12, label="S2 band 17-25 Hz")
-    ax.axvline(10.5, color="C2", lw=1.0, ls="--", label="S1 ~10-11 Hz")
+    # No confirmed measured frequency target: the 17-25 Hz band is not in
+    # the S2 proceedings text, and S1 Fig. 2 is a different rig (ORNL
+    # 2-inch, N2, 675-1675 K).  See notes/benchmarks.md.
+    ax.axvspan(17.0, 25.0, color="C3", alpha=0.12,
+               label="17-25 Hz (attributed to S2; unverified)")
     ax.axvline(res.dominant_hz, color="k", lw=1.0, ls=":",
                label=f"peak = {res.dominant_hz:.1f} Hz")
     ax.set_xlim(0.0, 100.0)

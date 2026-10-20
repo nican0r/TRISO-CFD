@@ -1,0 +1,93 @@
+# Day-13 Case-D parametric sweep enumeration.
+# Each axis lists the values swept while all other knobs are held at the
+# Day-10 PIC baseline (U_in=30 m/s = 1.9 x U_ms, air at 25 C, ZrO2 6050 kg/m^3,
+# SYAM_OBRIEN drag, mppic_coeff_en1 = 0.85).  The sweep is one-at-a-time
+# (OFAT) off the baseline, giving: 4 flow + 3 gas + 1 density + 1 drag + 2
+# restitution = 11 non-baseline runs plus the baseline = 12 total.
+#
+# U/U_ms is converted to orifice jet U_in via the geometric relation
+#   U_sup = U_in * (D_i / D_c)^2  =>  U_in = (U/U_ms) * U_ms * (D_c / D_i)^2
+# U_ms = 0.1019 m/s and (D_c / D_i)^2 = (50/4)^2 = 156.25, so each unit of
+# (U/U_ms) corresponds to U_in = 0.1019 * 156.25 = 15.92 m/s.  (U/U_ms = 1.9
+# gives U_in = 30.25 m/s; the baseline uses the exact Day-10 value of
+# 30 m/s rather than this re-derivation, so the 1.9 baseline point and
+# U_ms_m_s/U_sup_m_s in geometry.yaml.operating_point_V stay consistent.)
+#
+# source: implementation-steps/day-13.md.
+
+day13:
+  baseline:
+    U_over_U_ms: 1.9           # Day-10 operating point (= 30 m/s / 15.92)
+                               # source: implementation-steps/day-13.md
+                               # (baseline is "nominal Day-10 PIC 3D case").
+    U_in_m_s: 30.0             # Exact Day-10 inlet jet velocity [m/s]
+                               # source: cases/V_3d/day10/manifest.json
+                               # (keeps baseline bit-identical to Day-10).
+    gas_case: air_25C          # Baseline gas (= Day-10 PIC).
+                               # source: cases/V_3d/day10/manifest.json
+    rho_p_kg_m3: 6050          # ZrO2 (= Case V reference).
+                               # source: params/particles.yaml case_V
+    drag_type: SYAM_OBRIEN     # S1 Table 1 reference drag (isothermal).
+                               # source: params/geometry.yaml note on S1
+    mppic_coeff_en1: 0.85      # NETL PIC default; midpoint of the sweep.
+                               # source: params/geometry.yaml
+                               # spouted_bed_V_3d_pic.mppic_coeff_en1
+
+  axes:
+    flow:
+      # S2 reports stable spouting over U/U_ms = 1.0 - 1.9.
+      # source: implementation-steps/day-13.md ("S2's reported stable range
+      # is 1.0-1.9"); PLAN.md section 1.3 Case V operating point.
+      units: "U/U_ms [-]"
+      values_over_U_ms: [1.1, 1.3, 1.5, 1.7, 1.9]
+      U_ms_m_s: 0.1019         # UTK experimental value for 500 um ZrO2
+                               # source: params/geometry.yaml
+                               # operating_point_V.U_ms_m_s (S2 primary).
+      Dc_over_Di: 12.5         # column-to-orifice diameter ratio [-]
+                               # = 0.050 / 0.004 = 12.5
+                               # source: params/geometry.yaml bed_V.
+
+    gas:
+      # 4 compositions.  Properties computed by src/gasprops.py (Cantera
+      # gri30) at run time; this file names the cases, not the properties.
+      # source: implementation-steps/day-13.md (air @ ambient, Ar @ ambient,
+      # Ar @ coating T ~1573 K, Ar/H2 50/50 @ coating T).
+      units: "params/gases.yaml case key"
+      values: [air_25C, ar_20C, ar_1300C, ar_h2_1300C]
+
+    density:
+      # 2 densities per implementation-steps/day-13.md.  The step's "Done
+      # when: at least 3 runs completed" criterion is not strictly met for
+      # this axis because the step itself only enumerates 2 values; flagged
+      # in notes/day13_summary.md.
+      # source: implementation-steps/day-13.md.
+      units: "rho_p [kg/m^3]"
+      values_kg_m3: [6050, 10800]  # ZrO2 reference, UO2 real kernel
+                                    # source: params/particles.yaml
+                                    # case_V and case_D_uo2.
+
+    drag:
+      # 2 drag models per implementation-steps/day-13.md.  Same "3 runs"
+      # ambiguity as density; flagged in notes/day13_summary.md.
+      # S1 recommends GIDASPOW for non-isothermal; this axis isolates drag
+      # at the isothermal baseline so the cross-effect with hot gas is
+      # separable from the gas axis.
+      # source: implementation-steps/day-13.md.
+      # Keyword values must be valid MFiX 26.1.2 DRAG_TYPE tokens:
+      # SYAM_OBRIEN, WEN_YU, GIDASPOW, GIDASPOW_PCF, GIDASPOW_BLEND,
+      # GIDASPOW_BLEND_PCF, HYS, KOCH_HILL, BVK, USER_DRAG, TPKKV
+      # (share/mfix/doc/html/reference/model_setup.html#DRAG_TYPE).  The
+      # step's "GIDASPOW blended" corresponds to GIDASPOW_BLEND.
+      units: "MFiX DRAG_TYPE token"
+      values: [SYAM_OBRIEN, GIDASPOW_BLEND]
+
+    restitution:
+      # 3 values per implementation-steps/day-13.md.  Maps to MFiX keyword
+      # mppic_coeff_en1 (parcel-parcel damping in Harris-Crighton stress).
+      # The step says "if one DEM cross-check run per axis is desired, map
+      # to des_en_input(1) with the same values"; the PIC baseline is kept
+      # here per the step's explicit "for the PIC baseline, map c_e to
+      # mppic_coeff_en1" instruction.
+      # source: implementation-steps/day-13.md.
+      units: "mppic_coeff_en1 [-]"
+      values: [0.80, 0.85, 0.90]
