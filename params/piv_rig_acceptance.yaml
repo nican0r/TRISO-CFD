@@ -13,6 +13,10 @@
 # sweep_piv_rig.yaml, rotameter).  measured_min_spout was re-derived, the
 # multiples in the comments below were corrected, and the q1-q3 stages were added
 # for the rig's true flows.  No threshold was changed; q1-q3 reuse the r01 limits.
+#
+# Amended 2026-11-08, before any air result, at the user's request: the
+# compressed-air cases a1-a3 and their stages were added with the N2 limits and
+# windows unchanged (smoke_a1 as smoke_r01, run_a{1,2,3}_3s as run_r01_3s).
 
 measured_min_spout:
   flow_lpm: 22              # [L/min] lowest rotameter reading (air scale,
@@ -27,6 +31,11 @@ measured_min_spout:
                             # 2026-11-06.  Until then this read 22.4, from
                             # taking the test gas to be air.  The meter is
                             # +-1.2 LPM, so about +-5 %.
+  air_equiv_slpm: 22.81     # [slpm] the same reading of 22 with air on the
+                            # scale (params/sweep_piv_rig.yaml, a1-a3).  NOT
+                            # measured in air: it assumes the limit stays at
+                            # that reading, which keeps the jet momentum flux.
+                            # source: derived 2026-11-08.
 
 # Parcel and gas metrics, one definition for every stage below, computed by
 # src/post/piv_rig_score.py.  Same definitions as the C26 review
@@ -83,7 +92,7 @@ health:
   w_over_a_pa: 513          # [Pa] 60 g at the bed surface radius, 19.12 mm.
                             # source: derived.
 
-smoke_r01:
+smoke_r01: &smoke_05
   case: r01_smoke05
   window_s: [0.30, 0.50]    # source: same window as the C26 drag smokes.
   health_window_s: [0.1, 0.5]
@@ -93,6 +102,18 @@ smoke_r01:
   regime_d20_max: 0.9
   regime_dense_top_min_mm: 3.0
   go: "health and regime -> the 3 s runs.  Otherwise stop and explain"
+
+# The compressed-air base case, lowest flow, same limits and windows.
+smoke_a1:
+  <<: *smoke_05
+  case: a1_smoke05
+
+# a1 with steel contact values (e = 0.9, mu = 0.3; sweep row s1), same limits
+# and windows.  Set 2026-11-09 before any run with those values; the smoke is
+# the required local dry run of the changed deck before s1-s3 go to AWS.
+smoke_s1:
+  <<: *smoke_05
+  case: s1_smoke05
 
 run_r01_3s: &run_3s
   case: r01
@@ -140,6 +161,47 @@ run_q3_3s:
   case: q3
   flow_slpm: 32.16          # 1.39 x measured_min_spout
 
+# The same three readings with compressed air (params/sweep_piv_rig.yaml).
+# Added 2026-11-08 with r01's limits and windows unchanged, after the N2 results
+# were known.  Multiples are of air_equiv_slpm, which was not measured in air.
+run_a1_3s:
+  <<: *run_3s
+  case: a1
+  flow_slpm: 24.98          # 1.10 x air_equiv_slpm
+
+run_a2_3s:
+  <<: *run_3s
+  case: a2
+  flow_slpm: 27.72          # 1.22 x air_equiv_slpm
+
+run_a3_3s:
+  <<: *run_3s
+  case: a3
+  flow_slpm: 31.63          # 1.39 x air_equiv_slpm
+
+# a1-a3 with steel contact values (sweep rows s1-s3; geometry.yaml
+# spouted_bed_piv_rig_3d_dem_steel).  Added 2026-11-09 with r01's limits and
+# windows unchanged, after the N2 results and the first rig-PIV comparison were
+# known and before any air or steel-contact result.  The spouts limit is the
+# same weak test; the comparison that matters is s vs a (contact change alone)
+# and s vs the rig's PIV (fountain top, presence across the width, wall
+# velocity), which has no numeric target here yet: targets are set only once
+# the rig's longer re-runs are in (implementation-steps/10-piv-rig-model.md).
+run_s1_3s:
+  <<: *run_3s
+  case: s1
+  flow_slpm: 24.98          # 1.10 x air_equiv_slpm
+
+run_s2_3s:
+  <<: *run_3s
+  case: s2
+  flow_slpm: 27.72          # 1.22 x air_equiv_slpm
+
+run_s3_3s:
+  <<: *run_3s
+  case: s3
+  flow_slpm: 31.63          # 1.39 x air_equiv_slpm
+
 step_down_20:
   starts_from: "r01_smoke05 final state at t = 0.5 s, by RESTART_1.  Changed
     2026-11-05, before any step-down result: the user asked for this run alongside
@@ -172,3 +234,21 @@ step_down_20:
     in_between: "anything else, or dense_top falling by more than 25 % between
       the two halves of the window: not decided.  Extend the hold 1 s by
       restart and read the last 1 s again, at most once"
+
+# Synthetic PIV maps and wall velocity of the rig runs (src/post/piv_c26.py,
+# camera and PIV settings from params/piv_c26.yaml, unchanged).  Added
+# 2026-11-09.  No scoring target yet: the rig's own PIV is not in the repo.
+piv_map:
+  bed_surface_max_speed_m_s: 0.1
+                            # [m/s] the map bottom (bed surface) is the 95th
+                            # percentile of y over annulus parcels (r >= 15 mm)
+                            # moving slower than this.  C26's definition has no
+                            # speed bound and reads 43 / 53 / 61 / 78 / 90 /
+                            # 116 mm on r01 / q1 / r02 / q2 / r03 / q3 (PIV
+                            # window), because the fountain rains onto the
+                            # annulus; with the bound it reads 32.0-32.5 mm
+                            # on all six, the packed bed top (33.2 mm
+                            # predicted).  The bound is 10x the wall descent
+                            # (5-12 mm/s at 24 slpm) and well below the speed
+                            # of a falling parcel.  source: assumed; the
+                            # readings above are from the runs (2026-11-09).

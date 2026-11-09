@@ -281,8 +281,13 @@ def build_C26_3d_params(
                optional ``coating_stage`` (last TRISO layer on the
                feedstock, see :func:`resolve_particle`) and optional
                ``stat_wt`` (CGP statistical weight W; default and lower
-               bound sweep ``base.stat_wt`` = 10).  The
-               particle-wall friction factor is geometry.yaml ``mew_w``.
+               bound sweep ``base.stat_wt`` = 10).  Optional ``gas_case``
+               (gases.yaml case; default sweep ``base.gas_case``) and
+               ``slpm_reference`` (gases.yaml block; default the rig's) set
+               the row's gas and its flow reference.  Optional ``dem_case``
+               (geometry.yaml DEM closure block; default the rig's) sets the
+               row's contact and drag closures.  The particle-wall friction
+               factor is that block's ``mew_w``.
     tstop_s  : simulated end time [s]; default sweep ``base.tstop_s``.
     vtk_dt_background_s : cell-field VTK interval [s]; default
                numerics.yaml ``vtk_dt_background_s`` (0.05 s).  Short smokes
@@ -371,7 +376,10 @@ def build_C26_3d_params(
 
     bed = geometry[blocks["bed"]]
     mesh = geometry[blocks["mesh"]]
-    dem = geometry[blocks["dem"]]
+    dem_case = str(case.get("dem_case", blocks["dem"]))
+    if dem_case not in geometry:
+        raise KeyError(f"dem_case {dem_case!r} is not a params/geometry.yaml block")
+    dem = geometry[dem_case]
     scheme = str(interp_scheme or dem["des_interp_scheme"])
     if epg_clip is not None and not 0.0 < float(epg_clip) < 1.0:
         raise ValueError(f"epg_clip must be in (0, 1), got {epg_clip}")
@@ -545,8 +553,9 @@ def build_C26_3d_params(
     r_cone_at_ps_top = R_t_m + ps_y_n_m * tan_t
 
     # ---- gas and operating point ----------------------------------------
-    gas = gases["cases"][str(base["gas_case"])]
-    ref = gases[blocks["slpm_reference"]]
+    gas_case = str(case.get("gas_case", base["gas_case"]))
+    gas = gases["cases"][gas_case]
+    ref = gases[str(case.get("slpm_reference", blocks["slpm_reference"]))]
     rho_g, mu_g = _gas_props(gas["T_K"], gases["pressure_Pa"], gas["composition"])
     rho_ref, _ = _gas_props(ref["T_K"], ref["p_Pa"], ref["composition"])
     m_dot = slpm_to_mass_flow(flow_slpm, rho_ref)
@@ -721,7 +730,7 @@ def build_C26_3d_params(
         "U_ps_exit_m_s": U_ps_exit,
         "rho_g_kg_m3": float(rho_g), "mu_g_pa_s": float(mu_g),
         "rho_ref_kg_m3": float(rho_ref),
-        "gas_case": str(base["gas_case"]),
+        "gas_case": gas_case,
         "gas_short": str(gas["short"]),
         "T_g_K": float(gas["T_K"]),
         "p_g_Pa": float(gases["pressure_Pa"]),
@@ -745,7 +754,8 @@ def build_C26_3d_params(
         "d_parcel_m": d_parcel,
         "dx_over_d_parcel": dx_m / d_parcel,
         "dt_rayleigh_s": dt_rayleigh_s,
-        # DEM closure (C26 Table 1; mew_w fixed at the Table 1 baseline)
+        # DEM closure (the row's dem_case block; C26 Table 1 by default)
+        "dem_case": dem_case,
         "drag_type": str(dem["drag_type"]),
         "kn": float(dem["kn"]), "kn_w": float(dem["kn_w"]),
         "kt_fac": float(dem["kt_fac"]), "kt_w_fac": float(dem["kt_w_fac"]),

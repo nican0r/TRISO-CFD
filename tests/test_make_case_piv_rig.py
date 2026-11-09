@@ -99,7 +99,9 @@ def test_sweep_flows_and_weight():
     sweep = load_sweep("piv_rig")
     assert [(c["id"], c["flow_slpm"]) for c in sweep["cases"]] == [
         ("r01", 24), ("r02", 26.5), ("r03", 30),
-        ("q1", 25.40), ("q2", 28.19), ("q3", 32.16)]
+        ("q1", 25.40), ("q2", 28.19), ("q3", 32.16),
+        ("a1", 24.98), ("a2", 27.72), ("a3", 31.63),
+        ("s1", 24.98), ("s2", 27.72), ("s3", 31.63)]
     assert {c["inventory_g"] for c in sweep["cases"]} == {60}
     assert sweep["base"]["stat_wt"] == 1
     assert sweep["base"]["gas_case"] == "n2_25C"
@@ -113,7 +115,8 @@ def test_q_flows_are_the_converted_rotameter_readings():
     sweep = load_sweep("piv_rig")
     rot = sweep["rotameter"]
     T_ref = _load_yaml(REPO_ROOT / "params" / "gases.yaml")["slpm_reference_piv_rig"]["T_K"]
-    readings = {c["id"]: c["rotameter_lpm"] for c in sweep["cases"] if "rotameter_lpm" in c}
+    readings = {c["id"]: c["rotameter_lpm"] for c in sweep["cases"]
+                if "rotameter_lpm" in c and "gas_case" not in c}
     assert readings == {"q1": 24, "q2": 26.5, "q3": 30}
     assert max(readings.values()) <= rot["full_scale_lpm"]
     for cid, reading in readings.items():
@@ -123,6 +126,28 @@ def test_q_flows_are_the_converted_rotameter_readings():
                                         rot["T_gas_K"], rot["T_cal_K"])
         assert _case(cid)["flow_slpm"] == pytest.approx(q_cal * T_ref / rot["T_cal_K"], abs=0.005)
     assert _case("q1")["flow_slpm"] == pytest.approx(25.40, abs=0.005)
+
+
+def test_air_flows_drop_only_the_gas_factor_of_the_conversion():
+    """a1-a3 are the readings of q1-q3 with air on the air scale, so the molar
+    mass factor is 1.  Hand values for a reading of 24: 24 * sqrt(106.721 /
+    101.325) * sqrt(293.15 / 294.817) = 24.56 LPM air at 20 C; * 298.15 / 293.15
+    = 24.98 slpm, which is q1 / sqrt(28.97 / 28.01)."""
+    sweep = load_sweep("piv_rig")
+    rot = sweep["rotameter"]
+    T_ref = _load_yaml(REPO_ROOT / "params" / "gases.yaml")["slpm_reference_piv_rig_air"]["T_K"]
+    pairs = {"a1": "q1", "a2": "q2", "a3": "q3"}
+    for air, n2 in pairs.items():
+        reading = _case(air)["rotameter_lpm"]
+        assert reading == _case(n2)["rotameter_lpm"]
+        p_back = 1e3 * (rot["back_pressure_kPa_per_lpm2"] * reading ** 2 + rot["bed_back_pressure_kPa"])
+        q_cal = rotameter_standard_flow(reading, rot["M_cal_kg_mol"], rot["M_cal_kg_mol"],
+                                        rot["p_cal_Pa"] + p_back, rot["p_cal_Pa"],
+                                        rot["T_gas_K"], rot["T_cal_K"])
+        assert _case(air)["flow_slpm"] == pytest.approx(q_cal * T_ref / rot["T_cal_K"], abs=0.005)
+        gas_factor = math.sqrt(rot["M_cal_kg_mol"] / rot["M_gas_kg_mol"])
+        assert _case(n2)["flow_slpm"] / _case(air)["flow_slpm"] == pytest.approx(gas_factor, abs=5e-4)
+    assert _case("a1")["flow_slpm"] == pytest.approx(24.98, abs=0.005)
 
 
 # ---------------- hand values ----------------
@@ -135,6 +160,74 @@ def test_gas_is_nitrogen_at_25c(r01):
     assert r01["mu_g_pa_s"] == pytest.approx(1.78e-5, rel=0.02)
 
 
+def test_air_cases_use_air_for_the_gas_and_the_flow_reference():
+    # Ideal gas, 0.79 N2 + 0.21 O2 (M = 28.850 g/mol), 25 C, 1 atm: 1.1792 kg/m^3.
+    rho = 101325.0 * 28.850e-3 / (8.314462618 * 298.15)
+    p = _build("a1")
+    assert (p["gas_short"], p["gas_case"]) == ("air", "air_25C")
+    assert p["rho_g_kg_m3"] == pytest.approx(rho, rel=2e-3)
+    assert p["rho_ref_kg_m3"] == pytest.approx(rho, rel=2e-3)
+    # Air at 298 K: 1.84e-5 Pa s (Incropera tables) within 2 %
+    assert p["mu_g_pa_s"] == pytest.approx(1.84e-5, rel=0.02)
+    # m_dot = 24.98 / 60000 m^3/s * 1.1792 kg/m^3
+    assert p["ps_massflow_g_kg_s"] == pytest.approx(4.909e-4, rel=2e-3)
+    assert "air" in p["description"]
+
+
+def test_n2_rows_keep_the_nitrogen_gas():
+    p = _build("q1")
+    assert (p["gas_short"], p["gas_case"]) == ("N2", "n2_25C")
+
+
+CONTACT_KEYS = ("kn", "kn_w", "kt_fac", "kt_w_fac", "des_etat_fac", "des_etat_w_fac",
+                "drag_type", "des_interp_scheme", "des_epg_clip")
+
+
+@pytest.mark.parametrize("s_id,a_id", [("s1", "a1"), ("s2", "a2"), ("s3", "a3")])
+def test_steel_contact_rows_change_only_restitution_and_friction(s_id, a_id):
+    s, a = _build(s_id), _build(a_id)
+    assert s["dem_case"] == "spouted_bed_piv_rig_3d_dem_steel"
+    assert a["dem_case"] == "spouted_bed_piv_rig_3d_dem"
+    assert (s["des_en_input_pp"], s["des_en_input_pw"], s["mew"], s["mew_w"]) == (0.9, 0.9, 0.3, 0.3)
+    assert (a["des_en_input_pp"], a["des_en_input_pw"], a["mew"], a["mew_w"]) == (0.5, 0.5, 0.1, 0.1)
+    for k in CONTACT_KEYS:
+        assert s[k] == a[k], k
+    # same air, flow, charge and jet: the contact change is the only difference
+    for k in ("gas_case", "flow_slpm", "ps_massflow_g_kg_s", "ps_v_g_m_s", "inventory_kg",
+              "cgp_stat_wt", "dt_rayleigh_s", "H_ic_m"):
+        assert s[k] == a[k], k
+
+
+def test_default_rows_keep_the_c26_contact_block():
+    for cid in ("r01", "q2", "a3"):
+        p = _build(cid)
+        assert p["dem_case"] == "spouted_bed_piv_rig_3d_dem"
+        assert (p["des_en_input_pp"], p["mew_w"]) == (0.5, 0.1)
+
+
+def test_unknown_dem_case_rejected():
+    case = dict(_case("a1"), dem_case="no_such_block")
+    with pytest.raises(KeyError, match="dem_case"):
+        build_C26_3d_params(case, rig="piv_rig")
+
+
+def test_steel_contact_deck_carries_the_values(tmp_path):
+    out = tmp_path / "s1"
+    out.mkdir()
+    render_case(TEMPLATE, _build("s1"), out / "RIG_s1.mfx")
+    text = (out / "RIG_s1.mfx").read_text()
+
+    def value(name: str) -> str:
+        return re.search(rf"^\s*{re.escape(name)}\s*=\s*(\S+)", text, re.M).group(1)
+
+    assert value("des_en_input(1)") == "0.9"
+    assert value("des_en_wall_input(1)") == "0.9"
+    assert value("mew") == "0.3"
+    assert value("mew_w") == "0.3"
+    assert value("kn") == "1000.0"
+    assert "spouted_bed_piv_rig_3d_dem_steel" in text
+
+
 @pytest.mark.parametrize("cid,slpm,u_nozzle,u_face", [
     # Q = slpm / 60000; orifice pi/4 (2.7 mm)^2 = 5.7256 mm^2; dx^2 = 5.8980 mm^2
     ("r01", 24.0, 69.86, 67.82),
@@ -143,6 +236,9 @@ def test_gas_is_nitrogen_at_25c(r01):
     ("q1", 25.40, 73.94, 71.78),
     ("q2", 28.19, 82.06, 79.66),
     ("q3", 32.16, 93.61, 90.88),
+    ("a1", 24.98, 72.71, 70.59),
+    ("a2", 27.72, 80.69, 78.33),
+    ("a3", 31.63, 92.07, 89.38),
 ])
 def test_jet_velocities_hand_values(cid, slpm, u_nozzle, u_face):
     p = _build(cid)

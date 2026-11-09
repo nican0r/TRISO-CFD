@@ -1035,7 +1035,7 @@ spouted_bed_piv_rig_3d:
                            # them and walls the source cell in.
                            # source: assumed; same as spouted_bed_C26_3d.
 
-spouted_bed_piv_rig_3d_dem:
+spouted_bed_piv_rig_3d_dem: &piv_rig_dem
   # Not measured on the rig: C26 Table 1's steel column, which equals its YSZ
   # column, so these are the spouted_bed_C26_3d_dem values.
   kn: 1000.0               # normal spring constant, p-p [N/m]
@@ -1076,3 +1076,30 @@ spouted_bed_piv_rig_3d_dem:
                            # source: Particles sheet, implied by its packed
                            # bed volume: 60 g / (7585 kg/m^3 x 0.60) =
                            # 13,184 mm^3.
+
+# The rig block with steel contact values in place of C26 Table 1's.  Selected
+# per row by ``dem_case`` in params/sweep_piv_rig.yaml (s1-s3, 2026-11-09).
+# Why: the first comparison with the rig's PIV (implementation-steps/
+# 10-piv-rig-model.md, 2026-11-09) showed the model's grains dying where they
+# land (no rebound above the annulus at e = 0.5) in a narrow, sparse, fast
+# fountain, while the rig's fills the tube width with slower grains, and the
+# model's wall layer 6-20x faster than measured.  C26's 0.5 / 0.1 were carried
+# over for lack of rig values and describe a different bed; these are the
+# values the Case V block above uses for hard spheres.  Not fitted to the rig
+# data: set before any run with them.
+spouted_bed_piv_rig_3d_dem_steel:
+  <<: *piv_rig_dem
+  des_en_input_pp: 0.9     # interparticle restitution coefficient [-]
+                           # source: assumed; typical of hard steel spheres
+                           # and the value of spouted_bed_V_3d_dem.  C26 Table
+                           # 1's 0.5 is the N2 cases' value.
+  des_en_input_pw: 0.9     # particle-wall restitution coefficient [-]
+                           # source: assumed; set equal to des_en_input_pp as
+                           # in spouted_bed_V_3d_dem (glass and acrylic walls).
+  mew: 0.3                 # interparticle friction factor [-]
+                           # source: assumed; spouted_bed_V_3d_dem's value for
+                           # hard particles.  C26 Table 1's 0.1 is the N2
+                           # cases' value.
+  mew_w: 0.3               # particle-wall friction factor [-]
+                           # source: assumed; set equal to mew as in
+                           # spouted_bed_V_3d_dem.

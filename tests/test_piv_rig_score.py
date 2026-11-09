@@ -31,7 +31,8 @@ def test_step_down_outcomes(top, d20, trend, want):
 
 
 @pytest.mark.parametrize("name", ["run_r01_3s", "run_r02_3s", "run_r03_3s",
-                                  "run_q1_3s", "run_q2_3s", "run_q3_3s"])
+                                  "run_q1_3s", "run_q2_3s", "run_q3_3s",
+                                  "run_a1_3s", "run_a2_3s", "run_a3_3s"])
 @pytest.mark.parametrize("top, d20, want", [
     (8.0, 0.14, "SPOUTS"),
     (3.0, 0.04, "NO SPOUT"),                # C26 c02 BVK: spout open, no dense fountain
@@ -47,8 +48,9 @@ def test_3s_runs_spout(name, top, d20, want):
     (2.9, 0.50, "REGIME FAIL"),
     (20.0, 0.90, "REGIME FAIL"),
 ])
-def test_smoke_regime(top, d20, want):
-    assert outcome(ACC["smoke_r01"], "smoke_r01", _top(top), d20, None) == want
+@pytest.mark.parametrize("name", ["smoke_r01", "smoke_a1"])
+def test_smoke_regime(name, top, d20, want):
+    assert outcome(ACC[name], name, _top(top), d20, None) == want
 
 
 def test_missing_frames_are_not_a_result():
@@ -69,14 +71,20 @@ def test_acceptance_flow_targets():
     for cid in ("q1", "q2", "q3"):
         assert ACC[f"run_{cid}_3s"]["flow_slpm"] == flows[cid]
         assert flows[cid] > ACC["measured_min_spout"]["n2_equiv_slpm"]
+    for cid in ("a1", "a2", "a3"):
+        assert ACC[f"run_{cid}_3s"]["flow_slpm"] == flows[cid]
+        assert flows[cid] > ACC["measured_min_spout"]["air_equiv_slpm"]
 
 
 def test_3s_runs_share_limits_and_windows():
     r01 = ACC["run_r01_3s"]
-    for name in ("run_r02_3s", "run_r03_3s", "run_q1_3s", "run_q2_3s", "run_q3_3s"):
+    for name in ("run_r02_3s", "run_r03_3s", "run_q1_3s", "run_q2_3s", "run_q3_3s",
+                 "run_a1_3s", "run_a2_3s", "run_a3_3s"):
         for key in ("window_s", "d20_window_s", "health_window_s",
                     "spouts_dense_top_min_mm", "spouts_d20_max"):
             assert ACC[name][key] == r01[key]
+    for key in ("window_s", "health_window_s", "regime_d20_max", "regime_dense_top_min_mm"):
+        assert ACC["smoke_a1"][key] == ACC["smoke_r01"][key]
 
 
 def test_step_down_windows_follow_the_hold_from_the_smoke():

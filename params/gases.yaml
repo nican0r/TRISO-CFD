@@ -15,6 +15,7 @@ cases:
       O2: 0.21
   air_25C:
     label: "Air, 25 C"
+    short: air
     T_K: 298.15
     # Case V (ORNL/UTK) experimental gas: S2 reports humidified compressed
     # air at 70-79 F (21-26 C) and ~740 mmHg. We model it as dry air at
@@ -77,3 +78,14 @@ slpm_reference_piv_rig:
   p_Pa: 101325
   composition:
     N2: 1.0
+
+# The same state in air, for the rig's compressed-air cases (a1-a3 in
+# params/sweep_piv_rig.yaml).  Composition as air_25C, so a slpm equals an
+# actual L/min at the model's gas state.
+# source: user request 2026-11-08; state as slpm_reference_piv_rig.
+slpm_reference_piv_rig_air:
+  T_K: 298.15
+  p_Pa: 101325
+  composition:
+    N2: 0.79
+    O2: 0.21

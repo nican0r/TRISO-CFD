@@ -162,7 +162,7 @@ def outcome(stage, name, fnt, d20, trend):
     if fnt is None or d20 is None:
         return "N/A (missing frames)"
     top = fnt["dense_top_mm"]
-    if name == "smoke_r01":
+    if name.startswith("smoke_"):
         ok = d20 < stage["regime_d20_max"] and top >= stage["regime_dense_top_min_mm"]
         return "REGIME PASS" if ok else "REGIME FAIL"
     if name.startswith("run_"):
@@ -180,8 +180,9 @@ def outcome(stage, name, fnt, d20, trend):
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("run", type=Path, help="run output dir (the one holding the .pvd files)")
-    p.add_argument("--stage", required=True, choices=("smoke_r01", "run_r01_3s", "run_r02_3s", "run_r03_3s",
-                            "run_q1_3s", "run_q2_3s", "run_q3_3s", "step_down_20"))
+    p.add_argument("--stage", required=True, choices=("smoke_r01", "smoke_a1", "run_r01_3s", "run_r02_3s", "run_r03_3s",
+                            "run_q1_3s", "run_q2_3s", "run_q3_3s", "run_a1_3s", "run_a2_3s", "run_a3_3s",
+                            "step_down_20"))
     p.add_argument("--window", type=float, nargs=2, default=None, metavar=("T0", "T1"),
                    help="fountain window [s] (default: the stage's window_s)")
     p.add_argument("--d20-window", type=float, nargs=2, default=None, metavar=("T0", "T1"),

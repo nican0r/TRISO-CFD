@@ -1,7 +1,7 @@
 # PIV rig simulation matrix (the user's benchtop replica of the C26 rig).
 # Read by src/run_C26_3d.py --rig piv_rig.  Every case shares the bed_piv_rig
-# geometry, spouted_bed_piv_rig_3d mesh, spouted_bed_piv_rig_3d_dem closures,
-# n2_25C gas and the measured steel feedstock.
+# geometry, spouted_bed_piv_rig_3d mesh, spouted_bed_piv_rig_3d_dem closures and
+# measured steel feedstock; the gas is n2_25C unless the row sets gas_case.
 # See implementation-steps/10-piv-rig-model.md.
 
 base:
@@ -55,6 +55,17 @@ rotameter:
 # 20 C -> slpm.  24 -> 24.98 -> 25.40; 26.5 -> 27.72 -> 28.19; 30 -> 31.62 ->
 # 32.16.  These are the rig's test conditions.  source: derived 2026-11-06;
 # tests/test_make_case_piv_rig.py recomputes them.
+#
+# a1-a3: the same three readings with compressed air in place of N2 (user
+# request 2026-11-08).  Air on the air scale makes the sqrt(M_cal / M_gas)
+# factor of the rotameter block exactly 1; the pressure and temperature factors
+# stay.  P_back needs no change: the float fixes rho Q^2 = rho_cal * reading^2
+# and the orifice drop is rho Q^2 / (2 Cd^2 A^2), so a given reading gives the
+# same P_back in either gas, and the same jet momentum flux.  T_gas_K is kept
+# (assumed: the compressed air reaches the meter at room temperature).
+# 24 -> 24.56 LPM air at 20 C -> 24.98 slpm; 26.5 -> 27.26 -> 27.72; 30 ->
+# 31.09 -> 31.63.  source: derived 2026-11-08; tests/test_make_case_piv_rig.py
+# recomputes them.
 cases:
   - {id: r01, feedstock: case_piv_rig_ss, flow_slpm: 24,    inventory_g: 60}
   - {id: r02, feedstock: case_piv_rig_ss, flow_slpm: 26.5,  inventory_g: 60}
@@ -62,3 +73,15 @@ cases:
   - {id: q1,  feedstock: case_piv_rig_ss, flow_slpm: 25.40, inventory_g: 60, rotameter_lpm: 24}
   - {id: q2,  feedstock: case_piv_rig_ss, flow_slpm: 28.19, inventory_g: 60, rotameter_lpm: 26.5}
   - {id: q3,  feedstock: case_piv_rig_ss, flow_slpm: 32.16, inventory_g: 60, rotameter_lpm: 30}
+  - {id: a1,  feedstock: case_piv_rig_ss, flow_slpm: 24.98, inventory_g: 60, rotameter_lpm: 24,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air}
+  - {id: a2,  feedstock: case_piv_rig_ss, flow_slpm: 27.72, inventory_g: 60, rotameter_lpm: 26.5, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air}
+  - {id: a3,  feedstock: case_piv_rig_ss, flow_slpm: 31.63, inventory_g: 60, rotameter_lpm: 30,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air}
+  # s1-s3: a1-a3 with steel contact values (geometry.yaml
+  # spouted_bed_piv_rig_3d_dem_steel: e = 0.9 and mu = 0.3 for both pairs, in
+  # place of C26 Table 1's 0.5 and 0.1).  New ids because a1-a3 had finished on
+  # AWS Batch, unpulled, when these were added, and a case's results go to
+  # s3://.../results/<id>/.  The compressed-air cases are the ones the rig will
+  # run from now on (user, 2026-11-09).  source: user request 2026-11-09.
+  - {id: s1,  feedstock: case_piv_rig_ss, flow_slpm: 24.98, inventory_g: 60, rotameter_lpm: 24,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_steel}
+  - {id: s2,  feedstock: case_piv_rig_ss, flow_slpm: 27.72, inventory_g: 60, rotameter_lpm: 26.5, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_steel}
+  - {id: s3,  feedstock: case_piv_rig_ss, flow_slpm: 31.63, inventory_g: 60, rotameter_lpm: 30,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_steel}
