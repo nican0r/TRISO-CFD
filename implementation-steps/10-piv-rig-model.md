@@ -22,11 +22,12 @@ but its fountain heights are large and grow steeply with flow; whether TGS is th
 right closure now turns on the rig's fountain heights, which are not measured.
 On 2026-11-08 the compressed-air cases `a1`–`a3` were added; the `a1` smoke
 passed and the three 3 s runs were submitted (see "Compressed air variant");
-they finished on 2026-11-09 and are not yet pulled. On 2026-11-09 the model was
+they finished on 2026-11-09 and all three score `SPOUTS`, `a1` with a health
+FAIL for one parcel left in the bore. On 2026-11-09 the model was
 compared with the rig's own PIV for the first time (see "First comparison") and
 `s1`–`s3`, the air cases with steel contact values, were built and dry-run (see
-"Steel contact values"); not yet submitted. Nothing here is validated against
-the experiment.**
+"Steel contact values") and submitted the same day. Nothing here is validated
+against the experiment.**
 
 The rig is added alongside C26, not in place of it. C26 decks and STLs still
 render byte-identical (checked for three decks, including the production
@@ -766,7 +767,74 @@ on 2026-11-05.
 
 **Submitted 2026-11-08:** `a1` (`8833286e`), `a2` (`0eae1536`) and `a3`
 (`2eb81258`), 3 s on 4 vCPU each. All three `SUCCEEDED` on 2026-11-09 after
-21.2–22.2 h; output on S3, not yet pulled or scored.
+21.2–22.2 h.
+
+### 3 s results in air
+
+All three reached t = 3 s with dt 3.5e-6 to 1e-5 s (median 9e-6) and no recovered
+step, and all three score **`SPOUTS`**. `a2` and `a3` pass health. **`a1` fails
+health** on `no_bore_entry` (below). Air against N₂ at the same rotameter reading,
+each a single run:
+
+| | a1 air | q1 N₂ | a2 air | q2 N₂ | a3 air | q3 N₂ |
+|---|---|---|---|---|---|---|
+| Flow [slpm] | 24.98 | 25.40 | 27.72 | 28.19 | 31.63 | 32.16 |
+| Health | **FAIL** | PASS | PASS | PASS | PASS | PASS |
+| Cell above source − bed top [W/A] | +2.04 | +1.86 | +1.81 | +2.18 | +1.84 | +1.78 |
+| Parcels lost [%] | 0.200 | 0.196 | 0.189 | 0.285 | 0.285 | 0.266 |
+| d20 | 0.46 | 0.22 | 0.24 | 0.40 | 0.10 | 0.08 |
+| Bounded dense top [mm] | 9 | 9 | 26 | 20 | 114 | 132 |
+| Bounded p99 [mm] | 82 | 72 | 131 | 148 | 169 | 217 |
+| Parcels above the rim | 362 | 364 | 673 | 664 | 1150 | 1134 |
+| Parcels above 100 mm | 39 | 24 | 135 | 161 | 328 | 367 |
+| Mean frame max y [mm] | 195 | 174 | 256 | 273 | 297 | 329 |
+| Wall PIV [mm/s] | 10.2 | 10.5 | 11.9 | 13.5 | 13.1 | 12.1 |
+| Fountain top above the rim [mm] | 32 | 28 | 49 | 43 | 65 | 74 |
+| Mean speed in the fountain [mm/s] | 301 | 294 | 321 | 284 | 381 | 381 |
+
+Windows: d20 over 0.5–3 s, health over 0.1–3 s, everything else over 2.4–3.0 s.
+Definitions are those of the q1–q3 tables; the scratch scripts reproduced the
+published q1–q3 values before being applied to air. The last two rows are the
+experiment-camera render with the field bottom at the rim. `a3`'s unbounded dense
+top is not settled: halves 110 / 150 mm, a gap of 27 %, above the 25 % line.
+
+**Air against N₂.** The synthetic-PIV maps correlate at CC 0.93 / 0.95 / 0.94
+(SSI 0.92 / 0.92 / 0.90) with the same-reading N₂ map, and the above-rim counts
+agree within 2 %. The tails differ more: bounded p99 is +14 %, −12 % and −22 %
+against q1–q3, and d20 moves by up to 0.24. The jet momentum differs by 0.4 %, the
+differences have no consistent sign, and there are no replicates, so these read
+as run-to-run scatter, but this set cannot prove that.
+
+**Against the rig (N₂ PIVlab runs).** The air runs differ from the experiment as
+q1–q3 do: fountain top 32 / 49 / 65 mm above the rim against MS 10–18, IS 34–53
+and OS 42–83, mean grain speed 300–380 mm/s against 93–193, and the same narrow
+cone instead of a full-width fountain
+(`results/piv_rig/fig_rig_vs_exp_maps_rim_air.png`). Wall PIV is 10–13 mm/s, as
+in q1–q3. MS / IS / OS = readings 24 / 26.5 / 30 and the rim as the field bottom
+remain assumed.
+
+**`a1`'s failure.** One 813 µm parcel of 27,025 dropped into the bore during
+start-up: y = −0.38 mm and falling at t = 0.05 s, on the floor of the source cell
+(y = −2.03 mm) by 0.1 s, and there for the remaining 2.9 s with zero vertical
+velocity. It takes 2 % of the source cell's volume, which is why that cell's
+velocity ratio reads 1.02 instead of 1.00. The likely reason it stays is an
+estimate, not a verified force balance: MFiX applies −∇P · V_p to parcels
+(`des/calc_pg_grad.f`), and the source cell sits 2808 Pa below the row above it,
+about 3.2e-4 N downward, 15 × the parcel's weight and more than an isolated-sphere
+drag of 1.8e-4 N at the cell's 36 m/s mean gas speed. The entry looks like chance:
+`a1_smoke05`, the same deck, had none, and neither did `a2`, `a3` or q1–q3. The
+readings above the source are in family with the other runs (0.98 × `ps_v_g`,
+EP_G 0.924, +2.04 W/A), but the gate stands, so `a1` is recorded as a health FAIL
+and its numbers carry that flag. It matters for `s1`, whose comparison baseline
+is `a1`.
+
+```bash
+.venv/bin/python src/post/piv_rig_score.py cases/PIV_rig_3d/a1/aws_out --stage run_a1_3s     # a2, a3 likewise
+MPLBACKEND=Agg .venv/bin/python -m src.post.piv_c26 cases/PIV_rig_3d/a1/aws_out \
+    --out-dir results/piv_rig --bed-surface-max-speed 0.1
+.venv/bin/python results/piv_rig/exp_compare.py model cases/PIV_rig_3d/a1/aws_out a1_rim.npz 50
+RIG_EXP_DIR=experimental-results .venv/bin/python results/piv_rig/exp_figure_air.py . rim results/piv_rig/fig_rig_vs_exp_maps_rim_air.png
+```
 
 ## Steel contact values (s1–s3, 2026-11-09)
 
@@ -819,8 +887,13 @@ with no MFiX error or warning, 12,656 facets read and 0 ignored, 27,027 / 27,023
 sets the DEM step from them: DTSOLID is 2.08782 µs against 2.13684 µs for
 a1/q1, ratio 0.97706; the linear-spring collision time scales as
 1/√(1 − ln²e / (π² + ln²e)), which gives 0.9771 for 0.5 → 0.9, so the deck's
-restitution was read. Not submitted; `s1_smoke05` (0.5 s) goes first, then the
-three 3 s runs, each about 22 h on 4 vCPU.
+restitution was read.
+
+**Submitted 2026-11-09** (user's decision: straight to 3 s, no smoke stage, since
+the decks differ from the passed `a1` smoke by four contact values only): `s1`
+(`203ad7e9`), `s2` (`9fab5352`) and `s3` (`108ba4d5`), 3 s on 4 vCPU each,
+about 22 h expected. Commits `1edb35c` (synthetic PIV) and `291201e` (a1–a3,
+s1–s3).
 
 **What to read from them.** `s` against `a` at the same flow: fountain top,
 presence across the width at rim height, mean grain speed in the fountain and
