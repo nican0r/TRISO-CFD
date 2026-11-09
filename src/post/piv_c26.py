@@ -265,14 +265,22 @@ class View:
         return self.y0 + (self.rows[:, 0] + 0.5) * self.pixel_m
 
 
-def bed_surface(xyz, percentile, r_min):
+def bed_surface(xyz, percentile, r_min, vel=None, max_speed=None):
     """Bed-surface height [m] from one parcel frame: the given percentile of
     parcel y over the annulus parcels, those at least r_min from the axis
     (x = z = 0).  The fountain parcels standing above the spout are left
     out, as C26 masks the annular bed surface (Fig. 4 caption).  Falls back
-    to all parcels when none is outside r_min."""
+    to all parcels when none is outside r_min.
+
+    With vel and max_speed, only annulus parcels slower than max_speed count:
+    on the PIV rig the fountain rains onto the annulus hard enough that the
+    airborne parcels there set the percentile (41-116 mm on q1-q3 for a bed
+    whose packed top is 33 mm), while the packed annulus itself creeps at
+    mm/s.  Off (None) for C26, whose scores were set without it."""
     xyz = np.asarray(xyz, float)
     sel = np.hypot(xyz[:, 0], xyz[:, 2]) >= r_min
+    if max_speed is not None:
+        sel &= np.linalg.norm(np.asarray(vel, float), axis=1) < max_speed
     if not sel.any():
         sel = np.ones(len(xyz), bool)
     return float(np.percentile(xyz[sel, 1], percentile))
@@ -356,9 +364,10 @@ def piv_frames(run, manifest):
     return frames
 
 
-def run_geometry(run, params=None, stride=1, max_frames=None):
+def run_geometry(run, params=None, stride=1, max_frames=None, bed_surface_max_speed=None):
     """Camera views and sampling regions of one run dir over the manifest's
     PIV window (shared by analyse_run and the frame exporter for PIVlab).
+    bed_surface_max_speed: see bed_surface (None = C26's definition).
 
     Returns a dict: manifest m, frames [(t, path)], flow, R_c, px, step, wins,
     cols_xyz (parcel columns seen by the camera), y_s (bed surface), y_map
@@ -385,8 +394,13 @@ def run_geometry(run, params=None, stride=1, max_frames=None):
     # over the annulus parcels (r >= bed_surface_annulus_r_min_m), outside the
     # spout / fountain footprint; C26 masks "the bed annular surface".
     r_min = float(sm["bed_surface_annulus_r_min_m"])
-    y_s = float(np.median([bed_surface(read_vtk_xml(f)["coordinates"], sm["bed_surface_percentile"], r_min)
-                           for _, f in frames]))
+    surfaces = []
+    for _, f in frames:
+        d = read_vtk_xml(f)
+        surfaces.append(bed_surface(d["coordinates"], sm["bed_surface_percentile"], r_min,
+                                    d["Velocity"] if bed_surface_max_speed is not None else None,
+                                    bed_surface_max_speed))
+    y_s = float(np.median(surfaces))
     y_map = y_s + float(sm["bottom_offset_m"])
     # comparison grid: the digitized experiment panel of the nearest flow
     panels = sorted(p["fig4"]["panels_exp"])
@@ -418,8 +432,9 @@ def fig4_grid_map(mean_map, spout, y_map, H, R_c, nrow, ncol):
     return RegularGridInterpolator((gy, gx), mean_map)(np.stack([Y, X], -1))
 
 
-def analyse_run(run, params=None, stride=1, max_frames=None, on_pair=None):
+def analyse_run(run, params=None, stride=1, max_frames=None, on_pair=None, bed_surface_max_speed=None):
     """Synthetic PIV of one run dir over the manifest's PIV window.
+    bed_surface_max_speed: see bed_surface (None = C26's definition).
     on_pair: optional callback(info) after each frame pair, with info =
     {"i", "t0", "t1", "spout": (img_a, img_b, dr, dc, empty), "wall": (...)};
     dr / dc are the fields as accumulated (spout: after the empty-window
@@ -427,7 +442,7 @@ def analyse_run(run, params=None, stride=1, max_frames=None, on_pair=None):
     run = Path(run)
     p = params or load_params()
     _, read_vtk_xml = _vtk_readers()
-    g = run_geometry(run, p, stride, max_frames)
+    g = run_geometry(run, p, stride, max_frames, bed_surface_max_speed)
     m, frames, flow, R_c, px, step, wins = (g[k] for k in ("m", "frames", "flow", "R_c", "px", "step", "wins"))
     cols_xyz, y_s, y_map, H, pflow, nrow, ncol = (g[k] for k in ("cols_xyz", "y_s", "y_map", "H", "pflow",
                                                                   "nrow", "ncol"))
@@ -489,9 +504,9 @@ def analyse_run(run, params=None, stride=1, max_frames=None, on_pair=None):
     grid_map = fig4_grid_map(mean_map, spout, y_map, H, R_c, nrow, ncol)
 
     res = {
-        "case": str(m["case_id"]), "run_dir": str(run), "flow_slpm": flow,
+        "case": str(m["case_id"]), "rig": m.get("rig"), "run_dir": str(run), "flow_slpm": flow,
         "window_t0_s": frames[0][0], "window_t1_s": frames[-1][0], "n_pairs": n,
-        "bed_surface_m": y_s, "map_bottom_m": y_map, "map_height_m": H, "panel_flow_slpm": pflow,
+        "bed_surface_m": y_s, "bed_surface_max_speed_m_s": bed_surface_max_speed, "map_bottom_m": y_map, "map_height_m": H, "panel_flow_slpm": pflow,
         "view_axis": cam["view_axis"], "empty_windows": mode,
         "pixel_m": px, "windows_px": wins, "step_px": step,
         "empty_window_frac": float(np.mean(empty_frac)),
@@ -516,7 +531,9 @@ def analyse_run(run, params=None, stride=1, max_frames=None, on_pair=None):
 def summary_row(res):
     row = {k: res[k] for k in ("case", "run_dir", "flow_slpm", "window_t0_s", "window_t1_s",
                                "n_pairs", "panel_flow_slpm", "empty_window_frac")}
-    row.update({"bed_surface_mm": 1e3 * res["bed_surface_m"], "map_bottom_mm": 1e3 * res["map_bottom_m"],
+    row.update({"bed_surface_mm": 1e3 * res["bed_surface_m"],
+                "bed_surface_max_speed_m_s": res.get("bed_surface_max_speed_m_s"),
+                "map_bottom_mm": 1e3 * res["map_bottom_m"],
                 "map_height_mm": 1e3 * res["map_height_m"], "view_axis": res["view_axis"],
                 "empty_windows": res["empty_windows"],
                 "pixel_mm": 1e3 * res["pixel_m"], "windows_px": "/".join(map(str, res["windows_px"])),
@@ -541,7 +558,10 @@ def caption(res):
             f"{1e3 * res['pixel_m']:.2f} mm/px; windows {'/'.join(map(str, res['windows_px']))} px, "
             f"step {res['step_px']} px. Map: |mean vector| (empty windows: {res['empty_windows']}) "
             f"from y = {1e3 * res['map_bottom_m']:.1f} mm "
-            f"(bed surface {1e3 * res['bed_surface_m']:.1f} mm), {1e3 * res['map_height_m']:.1f} mm tall. "
+            f"(bed surface {1e3 * res['bed_surface_m']:.1f} mm"
+            + (f", annulus parcels slower than {res['bed_surface_max_speed_m_s']:g} m/s"
+               if res.get("bed_surface_max_speed_m_s") is not None else "")
+            + f"), {1e3 * res['map_height_m']:.1f} mm tall. "
             f"Wall: 4 mm box at y = {1e3 * res['wall_roi_center_m'][1]:.1f} mm, downward +.")
 
 
@@ -571,23 +591,31 @@ def plot(res, path, p):
     fig.colorbar(im, cax=fig.add_axes((0.9, 0.56, 0.012, 0.32)), label="velocity magnitude [m/s]")
     ax = fig.add_subplot(gs[1, :])
     t, w = res["wall_t_s"], res["wall_piv_m_s"]
-    ax.plot(t, w, lw=0.6, color="0.6", label="synthetic PIV, 4 mm box")
+    # C26: symlog in m/s, so the mm/s Fig. 6d targets and the pulses share one
+    # axis.  Without a target (PIV rig) the pulses dominate: linear, in mm/s.
+    c26 = bool(res.get("wall_exp_m_s"))
+    sc, unit = (1.0, "m/s") if c26 else (1e3, "mm/s")
+    ax.plot(t, sc * w, lw=0.6, color="0.6", label="synthetic PIV, 4 mm box")
     k = min(len(w), max(1, int(round(0.05 / np.median(np.diff(t))))))
-    ax.plot(t[k - 1:], np.convolve(w, np.ones(k) / k, "valid"), lw=2, color="k",
-            label=f"moving average 0.05 s; mean {np.mean(w):.2e} m/s")
-    ax.axhline(np.nanmean(res["wall_visible_m_s"]), color="tab:green", ls=":",
-               label=f"visible parcels in box, mean {np.nanmean(res['wall_visible_m_s']):.2e} m/s")
-    if res.get("wall_exp_m_s"):
+    ax.plot(t[k - 1:], sc * np.convolve(w, np.ones(k) / k, "valid"), lw=2, color="k",
+            label=f"moving average 0.05 s; mean {sc * np.mean(w):.3g} {unit}")
+    ax.axhline(sc * np.nanmean(res["wall_visible_m_s"]), color="tab:green", ls=":",
+               label=f"visible parcels in box, mean {sc * np.nanmean(res['wall_visible_m_s']):.3g} {unit}")
+    if c26:
         ax.axhline(res["wall_exp_m_s"], color="tab:blue", ls="--",
                    label=f"C26 experiment mean {res['wall_exp_m_s']:.2e} m/s (Fig. 6d)")
         ax.axhline(res["wall_c26_model_m_s"], color="tab:red", ls="--",
                    label=f"C26 model mean {res['wall_c26_model_m_s']:.2e} m/s (Fig. 6d)")
+        ax.set_yscale("symlog", linthresh=1e-3)
+        ax.legend(fontsize=7, loc="upper right")
+    else:
+        ax.axhline(0.0, color="k", lw=0.5)
+        ax.legend(fontsize=7, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=1, frameon=False)
     ax.set_xlabel("t [s]")
-    ax.set_ylabel("wall v, downward + [m/s]")
-    ax.set_yscale("symlog", linthresh=1e-3)
-    ax.legend(fontsize=7, loc="upper right")
+    ax.set_ylabel(f"wall v, downward + [{unit}]")
     ax.grid(alpha=0.3)
-    fig.suptitle(f"C26 {res['case']} synthetic PIV vs C26 Fig. 4 / Fig. 6d")
+    fig.suptitle(f"C26 {res['case']} synthetic PIV vs C26 Fig. 4 / Fig. 6d" if "fig4_exp" in res
+                 else f"{res.get('rig') or 'C26'} {res['case']}, {res['flow_slpm']:g} slpm: synthetic PIV (no scoring target)")
     fig.text(0.01, 0.005, caption(res), fontsize=7, wrap=True)
     fig.subplots_adjust(left=0.06, right=0.88, top=0.9, bottom=0.11, hspace=0.35, wspace=0.25)
     fig.savefig(path, dpi=150)
@@ -601,26 +629,34 @@ def main(argv=None):
     ap.add_argument("--tag", default="", help="appended to output file names")
     ap.add_argument("--stride", type=int, default=1, help="use every n-th frame (checks only)")
     ap.add_argument("--max-frames", type=int, default=None, help="cap on frames (checks only)")
+    ap.add_argument("--bed-surface-max-speed", type=float, default=None, metavar="M_S",
+                    help="take the bed surface over annulus parcels slower than this [m/s] "
+                         "(PIV rig, params/piv_rig_acceptance.yaml piv_map); default: C26's definition")
     a = ap.parse_args(argv)
     p = load_params()
     t_start = time.time()
-    res = analyse_run(a.run, p, a.stride, a.max_frames)
+    res = analyse_run(a.run, p, a.stride, a.max_frames, bed_surface_max_speed=a.bed_surface_max_speed)
     run_name = a.run.parent.name if a.run.name == "aws_out" else a.run.name   # c01, c01_massonly
     name = f"{run_name}{'_' + a.tag if a.tag else ''}"
+    prefix = res.get("rig") or "c26"          # c26_piv_c01..., piv_rig_piv_q1...
     a.out_dir.mkdir(parents=True, exist_ok=True)
     row = summary_row(res)
-    with (a.out_dir / f"c26_piv_{name}.csv").open("w", newline="") as f:
+    with (a.out_dir / f"{prefix}_piv_{name}.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(row))
         w.writeheader()
         w.writerow(row)
-    np.savetxt(a.out_dir / f"c26_piv_map_{name}.csv", np.flipud(res["map"]), delimiter=",", fmt="%.5f",
-               header=f"C26 {res['case']} synthetic-PIV spout map [m/s], top row first, x from -R_c to R_c. "
+    np.savetxt(a.out_dir / f"{prefix}_piv_map_{name}.csv", np.flipud(res["map"]), delimiter=",", fmt="%.5f",
+               header=f"{prefix} {res['case']} synthetic-PIV spout map [m/s], top row first, x from -R_c to R_c. "
                       + caption(res))
-    plot(res, a.out_dir / f"fig_c26_piv_{name}.png", p)
+    np.savetxt(a.out_dir / f"{prefix}_piv_wall_{name}.csv",
+               np.column_stack([res["wall_t_s"], res["wall_piv_m_s"], res["wall_visible_m_s"]]),
+               delimiter=",", fmt="%.6f", header="t_s,wall_piv_m_s,wall_visible_parcels_m_s (downward +). " + caption(res))
+    plot(res, a.out_dir / f"fig_{prefix}_piv_{name}.png", p)
     print(caption(res))
     for k, v in row.items():
         print(f"  {k}: {v}")
-    print(f"wrote {a.out_dir}/c26_piv_{name}.csv, c26_piv_map_{name}.csv, fig_c26_piv_{name}.png "
+    print(f"wrote {a.out_dir}/{prefix}_piv_{name}.csv, {prefix}_piv_map_{name}.csv, {prefix}_piv_wall_{name}.csv, "
+          f"fig_{prefix}_piv_{name}.png "
           f"({time.time() - t_start:.0f} s)")
     return 0
 

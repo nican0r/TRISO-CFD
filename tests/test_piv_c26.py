@@ -190,6 +190,28 @@ def test_bed_surface_ignores_fountain_parcels():
     assert P.bed_surface(fount, 95, 15e-3) == pytest.approx(np.percentile(fount[:, 1], 95))
 
 
+def test_bed_surface_speed_bound_ignores_parcels_raining_on_the_annulus():
+    """PIV rig: airborne parcels over the annulus lift the unbounded percentile;
+    with max_speed only the creeping bed counts.  Off (None), it is C26's."""
+    rng = np.random.default_rng(2)
+    n = 4000
+    bed = np.column_stack([rng.uniform(-25e-3, 25e-3, n), rng.uniform(0, 33e-3, n),
+                           rng.uniform(-25e-3, 25e-3, n)])
+    bed = bed[np.hypot(bed[:, 0], bed[:, 2]) >= 15e-3]
+    v_bed = rng.normal(0, 2e-3, (len(bed), 3))                   # mm/s creep
+    rain = np.column_stack([rng.uniform(15e-3, 25e-3, 300), rng.uniform(40e-3, 100e-3, 300),
+                            rng.uniform(-5e-3, 5e-3, 300)])
+    v_rain = np.column_stack([np.zeros(300), rng.uniform(-2.0, -0.5, 300), np.zeros(300)])
+    xyz, vel = np.vstack([bed, rain]), np.vstack([v_bed, v_rain])
+    unbounded = P.bed_surface(xyz, 95, 15e-3)
+    bounded = P.bed_surface(xyz, 95, 15e-3, vel, 0.1)
+    assert unbounded > 40e-3
+    assert bounded == pytest.approx(np.percentile(bed[:, 1], 95))
+    assert P.bed_surface(xyz, 95, 15e-3, vel, None) == unbounded
+    # nothing slow enough: falls back to all parcels, as the r_min fallback does
+    assert P.bed_surface(rain, 95, 15e-3, v_rain, 0.1) == pytest.approx(np.percentile(rain[:, 1], 95))
+
+
 def test_pivlab_ascii_round_trip(tmp_path):
     """Exporter -> PIVlab-layout ASCII -> compare-script reader: the field and
     the axis conventions (PIVlab y down, 1-based pixels) survive the round
