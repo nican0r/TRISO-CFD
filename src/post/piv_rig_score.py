@@ -182,6 +182,9 @@ def main() -> None:
     p.add_argument("run", type=Path, help="run output dir (the one holding the .pvd files)")
     p.add_argument("--stage", required=True, choices=("smoke_r01", "smoke_a1", "run_r01_3s", "run_r02_3s", "run_r03_3s",
                             "run_q1_3s", "run_q2_3s", "run_q3_3s", "run_a1_3s", "run_a2_3s", "run_a3_3s",
+                            "smoke_s1", "run_s1_3s", "run_s2_3s", "run_s3_3s",
+                            "run_f1_3s", "run_f2_3s", "run_f3_3s", "run_e1_3s", "run_e2_3s", "run_e3_3s",
+                            "run_w2_3s", "run_fw1_3s", "run_fw2_3s", "run_fw3_3s",
                             "step_down_20"))
     p.add_argument("--window", type=float, nargs=2, default=None, metavar=("T0", "T1"),
                    help="fountain window [s] (default: the stage's window_s)")

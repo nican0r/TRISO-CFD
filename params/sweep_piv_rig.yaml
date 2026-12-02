@@ -85,3 +85,24 @@ cases:
   - {id: s1,  feedstock: case_piv_rig_ss, flow_slpm: 24.98, inventory_g: 60, rotameter_lpm: 24,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_steel}
   - {id: s2,  feedstock: case_piv_rig_ss, flow_slpm: 27.72, inventory_g: 60, rotameter_lpm: 26.5, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_steel}
   - {id: s3,  feedstock: case_piv_rig_ss, flow_slpm: 31.63, inventory_g: 60, rotameter_lpm: 30,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_steel}
+  # f1-f3 and e1-e3: the steel block's two changes one at a time, on the a1-a3
+  # flows.  f: friction 0.3, restitution 0.5 (spouted_bed_piv_rig_3d_dem_friction).
+  # e: restitution 0.9, friction 0.1 (spouted_bed_piv_rig_3d_dem_restitution).
+  # With a (0.5 / 0.1) and s (0.9 / 0.3) they complete the 2 x 2 at each flow.
+  # source: user request 2026-11-20, after the s1-s3 comparison.
+  - {id: f1,  feedstock: case_piv_rig_ss, flow_slpm: 24.98, inventory_g: 60, rotameter_lpm: 24,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_friction}
+  - {id: f2,  feedstock: case_piv_rig_ss, flow_slpm: 27.72, inventory_g: 60, rotameter_lpm: 26.5, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_friction}
+  - {id: f3,  feedstock: case_piv_rig_ss, flow_slpm: 31.63, inventory_g: 60, rotameter_lpm: 30,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_friction}
+  - {id: e1,  feedstock: case_piv_rig_ss, flow_slpm: 24.98, inventory_g: 60, rotameter_lpm: 24,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_restitution}
+  - {id: e2,  feedstock: case_piv_rig_ss, flow_slpm: 27.72, inventory_g: 60, rotameter_lpm: 26.5, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_restitution}
+  - {id: e3,  feedstock: case_piv_rig_ss, flow_slpm: 31.63, inventory_g: 60, rotameter_lpm: 30,   gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_restitution}
+  # w2: a2 with a wet wall (geometry.yaml spouted_bed_piv_rig_3d_dem_wetwall:
+  # wall pull of 5 ball weights, wall friction 0.4; ball-ball contacts as a2).
+  # One flow first, the middle one.  source: user request 2026-11-23.
+  - {id: w2,  feedstock: case_piv_rig_ss, flow_slpm: 27.72, inventory_g: 60, rotameter_lpm: 26.5, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_wetwall}
+  # fw1-fw3: f1-f3 (friction 0.3, restitution 0.5) with w2's wall pull and wall
+  # rolling friction 0.1 (geometry.yaml spouted_bed_piv_rig_3d_dem_friction_wetwall).
+  # source: user request 2026-11-30, after the f / e / w2 scores.
+  - {id: fw1, feedstock: case_piv_rig_ss, flow_slpm: 24.98, inventory_g: 60, rotameter_lpm: 24, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_friction_wetwall}
+  - {id: fw2, feedstock: case_piv_rig_ss, flow_slpm: 27.72, inventory_g: 60, rotameter_lpm: 26.5, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_friction_wetwall}
+  - {id: fw3, feedstock: case_piv_rig_ss, flow_slpm: 31.63, inventory_g: 60, rotameter_lpm: 30, gas_case: air_25C, slpm_reference: slpm_reference_piv_rig_air, dem_case: spouted_bed_piv_rig_3d_dem_friction_wetwall}

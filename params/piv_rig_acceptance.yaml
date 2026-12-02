@@ -202,6 +202,63 @@ run_s3_3s:
   case: s3
   flow_slpm: 31.63          # 1.39 x air_equiv_slpm
 
+# a1-a3 with one steel contact value at a time (sweep rows f1-f3: friction 0.3;
+# e1-e3: restitution 0.9).  Added 2026-11-20 with r01's limits and windows
+# unchanged, after the a and s results and their comparison with the rig's
+# 2026-11-15 PIV were known and before any f or e result.  As for s: the
+# comparison that matters is against a, s and the rig's PIV; no numeric target.
+run_f1_3s:
+  <<: *run_3s
+  case: f1
+  flow_slpm: 24.98          # 1.10 x air_equiv_slpm
+
+run_f2_3s:
+  <<: *run_3s
+  case: f2
+  flow_slpm: 27.72          # 1.22 x air_equiv_slpm
+
+run_f3_3s:
+  <<: *run_3s
+  case: f3
+  flow_slpm: 31.63          # 1.39 x air_equiv_slpm
+
+run_e1_3s:
+  <<: *run_3s
+  case: e1
+  flow_slpm: 24.98          # 1.10 x air_equiv_slpm
+
+run_e2_3s:
+  <<: *run_3s
+  case: e2
+  flow_slpm: 27.72          # 1.22 x air_equiv_slpm
+
+run_e3_3s:
+  <<: *run_3s
+  case: e3
+  flow_slpm: 31.63          # 1.39 x air_equiv_slpm
+
+# Limits unchanged; added 2026-11-23 before any w2 result.
+run_w2_3s:
+  <<: *run_3s
+  case: w2
+  flow_slpm: 27.72          # 1.22 x air_equiv_slpm
+
+# Limits unchanged; added 2026-11-30 before any fw result.
+run_fw1_3s:
+  <<: *run_3s
+  case: fw1
+  flow_slpm: 24.98          # 1.10 x air_equiv_slpm
+
+run_fw2_3s:
+  <<: *run_3s
+  case: fw2
+  flow_slpm: 27.72          # 1.22 x air_equiv_slpm
+
+run_fw3_3s:
+  <<: *run_3s
+  case: fw3
+  flow_slpm: 31.63          # 1.39 x air_equiv_slpm
+
 step_down_20:
   starts_from: "r01_smoke05 final state at t = 0.5 s, by RESTART_1.  Changed
     2026-11-05, before any step-down result: the user asked for this run alongside

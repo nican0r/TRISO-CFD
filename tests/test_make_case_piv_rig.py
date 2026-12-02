@@ -101,7 +101,11 @@ def test_sweep_flows_and_weight():
         ("r01", 24), ("r02", 26.5), ("r03", 30),
         ("q1", 25.40), ("q2", 28.19), ("q3", 32.16),
         ("a1", 24.98), ("a2", 27.72), ("a3", 31.63),
-        ("s1", 24.98), ("s2", 27.72), ("s3", 31.63)]
+        ("s1", 24.98), ("s2", 27.72), ("s3", 31.63),
+        ("f1", 24.98), ("f2", 27.72), ("f3", 31.63),
+        ("e1", 24.98), ("e2", 27.72), ("e3", 31.63),
+        ("w2", 27.72),
+        ("fw1", 24.98), ("fw2", 27.72), ("fw3", 31.63)]
     assert {c["inventory_g"] for c in sweep["cases"]} == {60}
     assert sweep["base"]["stat_wt"] == 1
     assert sweep["base"]["gas_case"] == "n2_25C"
@@ -196,6 +200,69 @@ def test_steel_contact_rows_change_only_restitution_and_friction(s_id, a_id):
     for k in ("gas_case", "flow_slpm", "ps_massflow_g_kg_s", "ps_v_g_m_s", "inventory_kg",
               "cgp_stat_wt", "dt_rayleigh_s", "H_ic_m"):
         assert s[k] == a[k], k
+
+
+@pytest.mark.parametrize("cid,a_id,block,want", [
+    (f"{k}{n}", f"a{n}", f"spouted_bed_piv_rig_3d_dem_{block}", want)
+    for k, block, want in (("f", "friction", (0.5, 0.5, 0.3, 0.3)), ("e", "restitution", (0.9, 0.9, 0.1, 0.1)))
+    for n in (1, 2, 3)])
+def test_one_at_a_time_contact_rows(cid, a_id, block, want):
+    p, a = _build(cid), _build(a_id)
+    assert p["dem_case"] == block
+    assert (p["des_en_input_pp"], p["des_en_input_pw"], p["mew"], p["mew_w"]) == want
+    for k in CONTACT_KEYS + ("gas_case", "flow_slpm", "ps_massflow_g_kg_s", "ps_v_g_m_s", "inventory_kg",
+                             "cgp_stat_wt", "H_ic_m"):
+        assert p[k] == a[k], k
+
+
+def test_wet_wall_row_adds_wall_adhesion_only(tmp_path):
+    p, a = _build("w2"), _build("a2")
+    assert p["dem_case"] == "spouted_bed_piv_rig_3d_dem_wetwall"
+    assert a["wall_adhesion"] is None
+    for k in CONTACT_KEYS + ("mew", "des_en_input_pp", "des_en_input_pw", "gas_case", "flow_slpm",
+                             "ps_massflow_g_kg_s", "ps_v_g_m_s", "inventory_kg", "cgp_stat_wt",
+                             "dt_rayleigh_s", "H_ic_m"):
+        assert p[k] == a[k], k
+    assert p["mew_w"] == 0.4
+    # hand-worked: ball 7585 kg/m^3 x pi/6 x (822 um)^3 = 2.2058e-6 kg, weight
+    # 2.1632e-5 N; 5 weights = 1.0816e-4 N; A_w = 6 F s_in^2 / R with s_in =
+    # 20 um, R = 411 um -> 6.316e-10 J
+    w = p["wall_adhesion"]
+    assert w["force_N"] == pytest.approx(1.0816e-4, rel=2e-3)
+    assert w["wall_hamaker_J"] == pytest.approx(6.316e-10, rel=2e-3)
+    # MFiX's plateau force A_w R / (6 s_in^2) returns the wanted pull
+    assert w["wall_hamaker_J"] * 0.5 * p["d_p_m"] / (6 * w["inner_cutoff_m"] ** 2) == pytest.approx(w["force_N"])
+    wet, dry = tmp_path / "w2.mfx", tmp_path / "a2.mfx"
+    render_case(TEMPLATE, p, wet)
+    render_case(TEMPLATE, a, dry)
+    text = wet.read_text()
+    for line in ("use_cohesion          = .True.", "van_der_waals         = .True.",
+                 "hamaker_constant      = 0.0", "wall_vdw_inner_cutoff = 2e-05",
+                 "wall_vdw_outer_cutoff = 4e-05"):
+        assert line in text, line
+    assert "cohesion" not in dry.read_text()
+
+
+@pytest.mark.parametrize("n", (1, 2, 3))
+def test_friction_wet_wall_rows(n, tmp_path):
+    p, f, w = _build(f"fw{n}"), _build(f"f{n}"), _build("w2")
+    assert p["dem_case"] == "spouted_bed_piv_rig_3d_dem_friction_wetwall"
+    # the friction row plus w2's wall pull plus wall rolling friction
+    for k in CONTACT_KEYS + ("mew", "mew_w", "des_en_input_pp", "des_en_input_pw", "gas_case", "flow_slpm",
+                             "ps_massflow_g_kg_s", "ps_v_g_m_s", "inventory_kg", "cgp_stat_wt",
+                             "dt_rayleigh_s", "H_ic_m"):
+        assert p[k] == f[k], k
+    assert p["wall_adhesion"] == w["wall_adhesion"]
+    assert (p["mew_rw"], f["mew_rw"], w["mew_rw"]) == (0.1, None, None)
+    # hand-worked: a lone ball on the 60-deg cone wall rolls under m g R sin60 and
+    # is held by mew_rw x 2R x (5 + cos60) m g, so it holds above 0.866 / 11 = 0.0787
+    assert p["mew_rw"] > math.sin(math.radians(60)) / (2 * (5 + math.cos(math.radians(60))))
+    wet, dry = tmp_path / "fw.mfx", tmp_path / "f.mfx"
+    render_case(TEMPLATE, p, wet)
+    render_case(TEMPLATE, f, dry)
+    assert "  mew_rw               = 0.1\n" in wet.read_text()
+    assert "use_cohesion          = .True." in wet.read_text()
+    assert "mew_rw" not in dry.read_text()
 
 
 def test_default_rows_keep_the_c26_contact_block():

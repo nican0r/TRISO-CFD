@@ -1,0 +1,44 @@
+# Model vs the rig's 2026-11-15 experiment, processed the way the experiment was
+# (src/post/piv_rig_expmatch.py). SI units unless the key says otherwise.
+session: "2026-11-15"
+cases:                       # model case -> experiment condition and the run whose camera is reproduced
+  a1: {condition: MS, camera_run: MS05_S}   # reading 24, air (implementation-steps/10, "Compressed air variant")
+  a2: {condition: IS, camera_run: IS05_S}   # reading 26.5
+  a3: {condition: OS, camera_run: OS05_S}   # reading 30 (full scale)
+  s1: {condition: MS, camera_run: MS05_S}   # a1-a3 with steel contact values (e 0.9, mu 0.3;
+  s2: {condition: IS, camera_run: IS05_S}   #   implementation-steps/10, "Steel contact values")
+  s3: {condition: OS, camera_run: OS05_S}
+replicates: ["04", "05", "06"]
+
+spout:                       # window S: the model rendered into the experiment's iPhone frames
+  y_lip_m: 0.050             # height above the orifice of the column mask's bottom edge (top of the
+                             #   cone-column interface band).  source: Apparatus F11 (rim 50.0 mm);
+                             #   manifest y_rim_top_m
+  image_size_px: [1080, 1920]  # [w, h] of the experiment frames (portrait).  source: 2026-11-15 clips
+  pair_stride: 2             # model frames are 2 ms apart -> 4.0 ms pairs (experiment 4.167 ms).
+                             #   source: manifest piv_frame_dt_s; 2026-11-15 pairs.csv
+  intensity: 255             # [0-255] sphere centre brightness (render() 0-1 scaled).  assumed; the
+                             #   experiment frames are |frame - background|, balls bright on black
+  bed_surface_max_speed_m_s: 0.1   # annulus parcels slower than this set the bed surface, as the
+                                   #   piv_rig post-processing (run_log 2026-11-09)
+
+wall:                        # window W: wall-layer parcels over the experiment's W ROI
+  roi_rows_px: [730, 1040]   # ROI rows in the rotated Pi frames.  source: params/piv_sessions/2026-11-15.yaml
+  roi_cols_px: [330, 970]
+  patch_center_col_px: 650   # calib_W patch centre column (cols 330-970).  source: 20261115-122328_test_calib_W
+  bed_surface_row_px:        # row where the bed surface meets the front glass in the W frames: where the
+    MS: 595                  #   frame-to-frame change drops half-way from the fountain's level to the packed
+    IS: 672                  #   bed's (cols 400-740, 40 pairs per run). Median of the replicates with a
+    OS: 697                  #   still wall layer (MS 635/595/577, IS 662/682, OS 694/700; IS04 and OS04 have
+                             #   no contrast).  source: 2026-11-19 measurement. The ROI is placed on the
+                             #   model's wall by its distance below this line along the wall: the patch's
+                             #   "z ~ 16 mm" mark puts the ROI at 8-17 mm, which is below the glass cone's
+                             #   start (14.3 mm) and inconsistent with the bed surface seen 2-4 mm above it
+  px_per_mm_along: 33.0      # along the wall (down the cone).  source: session file (calib_W 1 mm lines)
+  px_per_mm_across: 32.3     # across the wall.  source: session file note (calib_W)
+  cone_half_angle_deg: 29.8  # source: Apparatus F4-F7 (2 x 29.8 deg)
+  layer_dp: 0.5              # [d_p] wall layer = parcel centres within this of the outermost centres at
+                             #   that height (the balls touching the glass).  assumed
+  rho_bin_m: 0.5e-3          # height bins for the outermost-centre radius
+  cell_m: 1.0e-3             # cells (along x across) for the |time-mean| map
+  front_sign: -1             # camera side: render() looks from z -> -inf, so the front wall is z < 0

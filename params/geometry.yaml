@@ -1103,3 +1103,83 @@ spouted_bed_piv_rig_3d_dem_steel:
   mew_w: 0.3               # particle-wall friction factor [-]
                            # source: assumed; set equal to mew as in
                            # spouted_bed_V_3d_dem.
+
+# The steel block's two changes, one at a time (f1-f3 and e1-e3, 2026-11-20).
+# Why: s1-s3 changed friction and restitution together and overshot (s1 lost
+# the spout the rig holds at MS; fountains 5-13x lower than a1-a3), so they
+# cannot say which value did it.  Each block takes one of the steel block's
+# values and leaves the other at C26 Table 1's.  Not fitted to the rig data.
+spouted_bed_piv_rig_3d_dem_friction:
+  <<: *piv_rig_dem
+  mew: 0.3                 # interparticle friction factor [-]
+                           # source: assumed; spouted_bed_piv_rig_3d_dem_steel's
+                           # value.  Restitution stays at C26 Table 1's 0.5.
+  mew_w: 0.3               # particle-wall friction factor [-]
+                           # source: assumed; as the steel block.
+
+spouted_bed_piv_rig_3d_dem_restitution:
+  <<: *piv_rig_dem
+  des_en_input_pp: 0.9     # interparticle restitution coefficient [-]
+                           # source: assumed; spouted_bed_piv_rig_3d_dem_steel's
+                           # value.  Friction stays at C26 Table 1's 0.1.
+  des_en_input_pw: 0.9     # particle-wall restitution coefficient [-]
+                           # source: assumed; as the steel block.
+
+# The rig block with a wet wall: balls are pulled onto the walls and wall
+# friction is raised; ball-ball contacts stay at C26 Table 1's (w2, 2026-11-23).
+# Why: the rig's wall layer is near-static (wall camera, 05/06 runs) where
+# a1-a3's moves at 9 mm/s, and the user suspects water on the tube wall.  A
+# water bridge between an 822 um ball and a wetted wall holds up to
+# 4 pi R gamma = 3.7e-4 N (gamma = 0.072 N/m, full wetting), 17 ball weights.
+# MFiX 23.2 has no liquid-bridge model; its van der Waals wall force
+# (des/calc_collision_wall_mod.f) stands in for it: constant below the plateau
+# gap and in contact, falling as 1/gap^2 to the cutoff gap, on every wall (cone
+# included).  A fitted stand-in, set before any run with it.
+spouted_bed_piv_rig_3d_dem_wetwall:
+  <<: *piv_rig_dem
+  mew_w: 0.4               # particle-wall friction factor [-]
+                           # source: assumed; wet steel on glass/acrylic.
+  wall_adhesion_weights: 5.0
+                           # peak wall pull on a mean-diameter ball, in ball
+                           # weights [-] (1.08e-4 N): about 30 % of the full-
+                           # wetting capillary bound above.
+                           # source: assumed.
+  wall_adhesion_plateau_gap_m: 20.0e-6
+                           # gap below which the pull is constant [m]
+                           # (WALL_VDW_INNER_CUTOFF).
+                           # source: assumed; a thin water film.
+  wall_adhesion_cutoff_gap_m: 40.0e-6
+                           # gap beyond which there is no pull [m]
+                           # (WALL_VDW_OUTER_CUTOFF); the pull is a quarter of
+                           # its peak there.
+                           # source: assumed; twice the plateau gap.
+
+# Friction 0.3 with a wet wall that also resists rolling (fw1-fw3, 2026-11-30).
+# Why: of the 2 x 2 (a, s, f, e), friction 0.3 with restitution 0.5 (f1-f3) is
+# the one that keeps the spout at all three flows and lowers the fountain
+# toward the rig's; restitution 0.9 kills it.  w2's wall pull with sliding
+# friction alone left the wall layer moving (near-wall parcels 13.6 mm/s
+# against f2's 7.6), presumably because the balls roll.  This block is the
+# friction block plus w2's wall pull plus wall rolling friction.  Assumed
+# values, set before any run with them.
+spouted_bed_piv_rig_3d_dem_friction_wetwall:
+  <<: *piv_rig_dem
+  mew: 0.3                 # interparticle friction factor [-]
+                           # source: assumed; as spouted_bed_piv_rig_3d_dem_friction.
+  mew_w: 0.3               # particle-wall friction factor [-]
+                           # source: assumed; as spouted_bed_piv_rig_3d_dem_friction.
+  mew_rw: 0.1              # particle-wall rolling friction coefficient [-]
+                           # (MFiX MEW_RW: torque = mew_rw x diameter x normal
+                           # contact force, Zhou et al. 1999 model A over d).
+                           # source: assumed; just above the 0.079 that holds
+                           # a lone ball on the 60-deg cone wall under the
+                           # wall pull: m g R sin60 / (2 R x 5.5 m g).
+  wall_adhesion_weights: 5.0
+                           # as spouted_bed_piv_rig_3d_dem_wetwall.
+                           # source: assumed.
+  wall_adhesion_plateau_gap_m: 20.0e-6
+                           # as spouted_bed_piv_rig_3d_dem_wetwall.
+                           # source: assumed.
+  wall_adhesion_cutoff_gap_m: 40.0e-6
+                           # as spouted_bed_piv_rig_3d_dem_wetwall.
+                           # source: assumed.

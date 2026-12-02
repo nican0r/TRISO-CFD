@@ -30,7 +30,7 @@ import math
 from pathlib import Path
 from typing import Mapping, Sequence
 
-from src.correlations import coated_particle_stages
+from src.correlations import G_STD, coated_particle_stages
 from src.make_case import (
     PARAMS_DIR,
     _bed_height_from_inventory,
@@ -405,6 +405,9 @@ def build_C26_3d_params(
             "use larger parcels, not a smaller W")
     if not (0.0 <= mew_w <= 1.0):
         raise ValueError(f"mew_w must be in [0, 1] (got {mew_w})")
+    mew_rw = None if dem.get("mew_rw") is None else float(dem["mew_rw"])
+    if mew_rw is not None and mew_rw < 0.0:
+        raise ValueError(f"mew_rw must be >= 0 (got {mew_rw})")
     tstop_s = float(base["tstop_s"] if tstop_s is None else tstop_s)
     if tstop_s <= 0.0:
         raise ValueError(f"tstop_s must be > 0 (got {tstop_s})")
@@ -635,6 +638,25 @@ def build_C26_3d_params(
     d_parcel = d_mean * stat_wt ** (1.0 / 3.0)   # CGP parcel diameter [m]
     dt_rayleigh_s = math.pi * math.sqrt(m_parcel / float(dem["kn"]))
 
+    # Optional wall-only adhesion (dem block ``wall_adhesion_weights``): MFiX's
+    # van der Waals wall force with asperities = 0 peaks at A_w R / (6 s_in^2)
+    # (des/calc_collision_wall_mod.f), so A_w follows from the wanted peak pull.
+    wall_adhesion = None
+    if dem.get("wall_adhesion_weights") is not None:
+        if stat_wt != 1.0:
+            raise ValueError("wall adhesion is sized for real particles (stat_wt = 1), "
+                             f"got stat_wt {stat_wt}")
+        s_in = float(dem["wall_adhesion_plateau_gap_m"])
+        s_out = float(dem["wall_adhesion_cutoff_gap_m"])
+        if not 0.0 < s_in <= s_out:
+            raise ValueError(f"wall adhesion gaps need 0 < plateau <= cutoff, got {s_in}, {s_out}")
+        force_n = float(dem["wall_adhesion_weights"]) * m_parcel * G_STD
+        wall_adhesion = {
+            "force_N": force_n,
+            "wall_hamaker_J": 6.0 * force_n * s_in ** 2 / (0.5 * d_mean),
+            "inner_cutoff_m": s_in, "outer_cutoff_m": s_out,
+        }
+
     # ---- output windows --------------------------------------------------
     piv_dt = float(numerics["piv_frame_dt_s"])
     piv_n = int(numerics["piv_n_frames"])
@@ -764,6 +786,9 @@ def build_C26_3d_params(
         "des_en_input_pw": float(dem["des_en_input_pw"]),
         "des_etat_fac": float(dem["des_etat_fac"]),
         "des_etat_w_fac": float(dem["des_etat_w_fac"]),
+        "wall_adhesion": wall_adhesion,
+        # MEW_RW; None leaves the keyword out (MFiX default 0).
+        "mew_rw": mew_rw,
         "des_interp_scheme": scheme,
         "des_interp_on": scheme != "NONE",
         "des_interp_mean_fields": scheme != "NONE",

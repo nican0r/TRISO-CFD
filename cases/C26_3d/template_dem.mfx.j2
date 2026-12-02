@@ -420,3 +420,21 @@
   des_en_wall_input(1) = {{ des_en_input_pw }}
   des_etat_fac         = {{ des_etat_fac }}
   des_etat_w_fac       = {{ des_etat_w_fac }}
+{%- if mew_rw is not none %}
+  mew_rw               = {{ mew_rw }}
+{%- endif %}
+{%- if wall_adhesion %}
+
+### Wall-only adhesion, a stand-in for a water film on the walls
+### ({{ dem_case }}): peak pull {{ "%.3e"|format(wall_adhesion.force_N) }} N on a mean-diameter ball.
+### The ball-ball Hamaker constant is zero, so there is no ball-ball pull; its
+### cutoffs are written because MFiX requires them (check_solids_dem.f).
+  use_cohesion          = .True.
+  van_der_waals         = .True.
+  hamaker_constant      = 0.0
+  vdw_inner_cutoff      = {{ wall_adhesion.inner_cutoff_m }}
+  vdw_outer_cutoff      = {{ wall_adhesion.outer_cutoff_m }}
+  wall_hamaker_constant = {{ "%.6e"|format(wall_adhesion.wall_hamaker_J) }}
+  wall_vdw_inner_cutoff = {{ wall_adhesion.inner_cutoff_m }}
+  wall_vdw_outer_cutoff = {{ wall_adhesion.outer_cutoff_m }}
+{%- endif %}

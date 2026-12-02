@@ -79,7 +79,9 @@ def test_acceptance_flow_targets():
 def test_3s_runs_share_limits_and_windows():
     r01 = ACC["run_r01_3s"]
     for name in ("run_r02_3s", "run_r03_3s", "run_q1_3s", "run_q2_3s", "run_q3_3s",
-                 "run_a1_3s", "run_a2_3s", "run_a3_3s"):
+                 "run_a1_3s", "run_a2_3s", "run_a3_3s", "run_s1_3s", "run_s2_3s", "run_s3_3s",
+                 "run_f1_3s", "run_f2_3s", "run_f3_3s", "run_e1_3s", "run_e2_3s", "run_e3_3s",
+                 "run_w2_3s", "run_fw1_3s", "run_fw2_3s", "run_fw3_3s"):
         for key in ("window_s", "d20_window_s", "health_window_s",
                     "spouts_dense_top_min_mm", "spouts_d20_max"):
             assert ACC[name][key] == r01[key]
