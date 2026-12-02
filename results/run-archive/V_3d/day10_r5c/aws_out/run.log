@@ -1,0 +1,143 @@
+Using /opt/conda/envs/mfix-26.1.2/bin/mfixsolver_dmp.so
+ MFiX (26.1.2) simulation on host: ip-172-31-81-116.ec2
+ Run name: V_3D_DAY10            Time: 15:58                    Date: 10-16-2026
+ Project version:
+________________________________________________________________________
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from open_files.f:394
+Mesh file was not found: V_3D_DAY10.msh
+Mesh generation will be performed and a mesh file will be saved.
+ <<<<<-----------------------------------------------------------------
+Mesh file was successfully opened: V_3D_DAY10.msh
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from dmp_modules/gridmap_mod.f:69
+     The preconditioner for the linear solver MIGHT NOT be
+     very efficient with DMP partitions in the y-axis
+ <<<<<-----------------------------------------------------------------
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from check_data/check_geometry.f:257
+Info: DES grid size:
+DESGRIDSEARCH_IMAX =       60
+DESGRIDSEARCH_JMAX =      220
+DESGRIDSEARCH_KMAX =       60
+ <<<<<-----------------------------------------------------------------
+ From GET_STL_FACET_COUNT: Counting STL facets...
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:711
+ Counting facets from geometry_0001.stl ...
+ <<<<<-----------------------------------------------------------------
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:737
+ Total number of STL facets found =      318556 
+ Maximum additional facets needed for BC/IS =           30
+ <<<<<-----------------------------------------------------------------
+ From GET_STL_DATA: Analyzing BCs...
+  BC_ID    BC_TYPE
+      1    CG_NSW
+ Number of CG BCs =      1
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:897
+ Reading geometry from geometry_0001.stl ...
+ <<<<<-----------------------------------------------------------------
+ STL file opened. Starting reading data...
+ Done reading file.
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:1067
+ BC STL file(s) successfully read.
+Total number of BC facets read =      318556 
+Number of valid facets         =      318556 
+Number of ignored facets       =           0 
+BC Geometry range from STL file:
+  X-range =   -2.5000000000000001E-002   2.5000000000000001E-002 
+  Y-range =   -2.0000000000000000E-002  0.20499999999999999      
+  Z-range =   -2.5000000000000001E-002   2.5000000000000001E-002
+ <<<<<-----------------------------------------------------------------
+ The file FACETS_IGNORED.stl was successfully written and is provided for convenience (it is not used by MFiX).
+ From Detect_stl_along_mfix_box:
+Grouping facets by BC patch...
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:2130
+ Number of active facets (BCs not flush with MFiX box) = 318556
+ <<<<<-----------------------------------------------------------------
+ The file FACETS_READ.stl was successfully written and is provided for convenience (it is not used by MFiX).
+ INITIALIZING VELOCITY NODES...
+ ESTIMATING POTENTIAL SCALAR CUT CELLS...
+ INTERSECTING GEOMETRY WITH SCALAR CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR SCALAR CELLS...
+ INTERSECTING GEOMETRY WITH U-MOMENTUM CELLS...
+ INTERSECTING GEOMETRY WITH V-MOMENTUM CELLS...
+ INTERSECTING GEOMETRY WITH W-MOMENTUM CELLS...
+ SETTING CUT CELL TREATMENT FLAGS...
+ COMPUTING INTERPOLATION FACTORS IN U-MOMENTUM CELLS...
+ COMPUTING INTERPOLATION FACTORS IN V-MOMENTUM CELLS...
+ COMPUTING INTERPOLATION FACTORS IN W-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR U-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR V-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR W-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR U-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR V-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR W-MOMENTUM CELLS...
+============================================================================
+ MESH STATISTICS:
+============================================================================
+ NUMBER OF CELLS          =   792000
+ NUMBER OF STANDARD CELLS =   323264 ( 40.82 % of Total)
+ NUMBER OF CUT CELLS      =    34544 (  4.36 % of Total)
+ NUMBER OF FLUID CELLS    =   357808 ( 45.18 % of Total)
+ NUMBER OF BLOCKED CELLS  =   434192 ( 54.82 % of Total)
+============================================================================
+ Cartesian grid preprocessing completed in     1.37s
+Preprocessing geometry for DES.
+DES geometry preprocessing complete.
+  Saving Mesh connectivity and flags...
+  Setting master from flags...
+  Gather and Write MasterList...
+  Saving Mesh info for Scalar cells...
+  Saving Mesh info for U-MOMENTUM cells...
+  Saving Mesh info for V-MOMENTUM cells...
+  Saving Mesh info for W-MOMENTUM cells...
+ WROTE BOUNDARY IN VTK FILE : V_3D_DAY10_boundary.vtk
+============================================================================
+ PRE_PROCESSING COMPLETE. 
+============================================================================
+ From GET_STL_DATA_IS: Analyzing ISs...
+  IS_ID    IS_TYPE
+ Number of IS using STL =      0
+Initial DES particle array size: 4
+
+
+ >>>>>=================================================================
+WARNING from check_data/check_output_control.f:983
+Warning 4455: Monitor region   3 has no variables selected.
+ <<<<<=================================================================
+   Outflow BC defined: IJK_P_g remaining undefined.
+Generating initial parcel configuration:
+  |-------------------------------------------------------------------|
+  | IC region:   2                                                    |
+  |-------------------------------------------------------------------|
+  | Phase | Num. Comp | Num. Real |Statistical|    EPs    |    EPs    |
+  |   ID  |  Parcels  | Particles |   Weight  | Specified |   Actual  |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+  |    1  |     32163 |   1.4E+05 |  4.20E+00 |  2.00E-01 |  1.99E-01 |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+Total number of particles:           32163
+Simulation start time = 0.0000ms
+Simulation time reached = 0.3003s
+Elapsed real time = 27.41m
+Time spent in I/O = 17.53s

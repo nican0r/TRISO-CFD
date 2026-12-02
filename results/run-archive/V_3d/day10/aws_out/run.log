@@ -1,0 +1,228 @@
+Using /opt/conda/envs/mfix-26.1.2/bin/mfixsolver_dmp.so
+ MFiX (26.1.2) simulation on host: ip-172-31-93-73.ec2.
+ Run name: V_3D_DAY10            Time: 16:27                    Date: 10-11-2026
+ Project version:
+________________________________________________________________________
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from open_files.f:394
+Mesh file was not found: V_3D_DAY10.msh
+Mesh generation will be performed and a mesh file will be saved.
+ <<<<<-----------------------------------------------------------------
+Mesh file was successfully opened: V_3D_DAY10.msh
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from dmp_modules/gridmap_mod.f:69
+     The preconditioner for the linear solver MIGHT NOT be
+     very efficient with DMP partitions in the y-axis
+ <<<<<-----------------------------------------------------------------
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from check_data/check_geometry.f:257
+Info: DES grid size:
+DESGRIDSEARCH_IMAX =       60
+DESGRIDSEARCH_JMAX =      220
+DESGRIDSEARCH_KMAX =       60
+ <<<<<-----------------------------------------------------------------
+ From GET_STL_FACET_COUNT: Counting STL facets...
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:711
+ Counting facets from geometry_0001.stl ...
+ <<<<<-----------------------------------------------------------------
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:737
+ Total number of STL facets found =      318688 
+ Maximum additional facets needed for BC/IS =           30
+ <<<<<-----------------------------------------------------------------
+ From GET_STL_DATA: Analyzing BCs...
+  BC_ID    BC_TYPE
+      1    CG_NSW
+ Number of CG BCs =      1
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:897
+ Reading geometry from geometry_0001.stl ...
+ <<<<<-----------------------------------------------------------------
+ STL file opened. Starting reading data...
+ Done reading file.
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:1067
+ BC STL file(s) successfully read.
+Total number of BC facets read =      318688 
+Number of valid facets         =      318688 
+Number of ignored facets       =           0 
+BC Geometry range from STL file:
+  X-range =   -2.5000000000000001E-002   2.5000000000000001E-002 
+  Y-range =   -2.0000000000000000E-002  0.20499999999999999      
+  Z-range =   -2.5000000000000001E-002   2.5000000000000001E-002
+ <<<<<-----------------------------------------------------------------
+ The file FACETS_IGNORED.stl was successfully written and is provided for convenience (it is not used by MFiX).
+ From Detect_stl_along_mfix_box:
+Grouping facets by BC patch...
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:2130
+ Number of active facets (BCs not flush with MFiX box) = 318688
+ <<<<<-----------------------------------------------------------------
+ The file FACETS_READ.stl was successfully written and is provided for convenience (it is not used by MFiX).
+ INITIALIZING VELOCITY NODES...
+ ESTIMATING POTENTIAL SCALAR CUT CELLS...
+ INTERSECTING GEOMETRY WITH SCALAR CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR SCALAR CELLS...
+ INTERSECTING GEOMETRY WITH U-MOMENTUM CELLS...
+ INTERSECTING GEOMETRY WITH V-MOMENTUM CELLS...
+ INTERSECTING GEOMETRY WITH W-MOMENTUM CELLS...
+ SETTING CUT CELL TREATMENT FLAGS...
+ COMPUTING INTERPOLATION FACTORS IN U-MOMENTUM CELLS...
+ COMPUTING INTERPOLATION FACTORS IN V-MOMENTUM CELLS...
+ COMPUTING INTERPOLATION FACTORS IN W-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR U-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR V-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR W-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR U-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR V-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR W-MOMENTUM CELLS...
+============================================================================
+ MESH STATISTICS:
+============================================================================
+ NUMBER OF CELLS          =   792000
+ NUMBER OF STANDARD CELLS =   323256 ( 40.82 % of Total)
+ NUMBER OF CUT CELLS      =    34544 (  4.36 % of Total)
+ NUMBER OF FLUID CELLS    =   357800 ( 45.18 % of Total)
+ NUMBER OF BLOCKED CELLS  =   434200 ( 54.82 % of Total)
+============================================================================
+ Cartesian grid preprocessing completed in     1.34s
+Preprocessing geometry for DES.
+DES geometry preprocessing complete.
+  Saving Mesh connectivity and flags...
+  Setting master from flags...
+  Gather and Write MasterList...
+  Saving Mesh info for Scalar cells...
+  Saving Mesh info for U-MOMENTUM cells...
+  Saving Mesh info for V-MOMENTUM cells...
+  Saving Mesh info for W-MOMENTUM cells...
+ WROTE BOUNDARY IN VTK FILE : V_3D_DAY10_boundary.vtk
+============================================================================
+ PRE_PROCESSING COMPLETE. 
+============================================================================
+ From GET_STL_DATA_IS: Analyzing ISs...
+  IS_ID    IS_TYPE
+ Number of IS using STL =      0
+Initial DES particle array size: 4
+
+
+ >>>>>=================================================================
+WARNING from check_data/check_output_control.f:983
+Warning 4455: Monitor region   3 has no variables selected.
+ <<<<<=================================================================
+   Outflow BC defined: IJK_P_g remaining undefined.
+Generating initial parcel configuration:
+  |-------------------------------------------------------------------|
+  | IC region:   2                                                    |
+  |-------------------------------------------------------------------|
+  | Phase | Num. Comp | Num. Real |Statistical|    EPs    |    EPs    |
+  |   ID  |  Parcels  | Particles |   Weight  | Specified |   Actual  |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+  |    1  |     11672 |   4.9E+04 |  4.20E+00 |  5.70E-01 |  5.68E-01 |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+Generating initial parcel configuration:
+  |-------------------------------------------------------------------|
+  | IC region:   3                                                    |
+  |-------------------------------------------------------------------|
+  | Phase | Num. Comp | Num. Real |Statistical|    EPs    |    EPs    |
+  |   ID  |  Parcels  | Particles |   Weight  | Specified |   Actual  |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+  |    1  |     11685 |   4.9E+04 |  4.20E+00 |  5.70E-01 |  5.68E-01 |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+Generating initial parcel configuration:
+  |-------------------------------------------------------------------|
+  | IC region:   4                                                    |
+  |-------------------------------------------------------------------|
+  | Phase | Num. Comp | Num. Real |Statistical|    EPs    |    EPs    |
+  |   ID  |  Parcels  | Particles |   Weight  | Specified |   Actual  |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+  |    1  |      3213 |   1.3E+04 |  4.20E+00 |  5.70E-01 |  5.68E-01 |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+Generating initial parcel configuration:
+  |-------------------------------------------------------------------|
+  | IC region:   5                                                    |
+  |-------------------------------------------------------------------|
+  | Phase | Num. Comp | Num. Real |Statistical|    EPs    |    EPs    |
+  |   ID  |  Parcels  | Particles |   Weight  | Specified |   Actual  |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+  |    1  |      3212 |   1.3E+04 |  4.20E+00 |  5.70E-01 |  5.67E-01 |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+Total number of particles:           29782
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   3000.0
+in cell: I =   30   J =   43   K =   17
+ Epg =  0.33300     Ug =  -148.45     Vg =  -3040.2     Wg =   1916.0
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   3000.0
+in cell: I =   31   J =   47   K =   15
+ Epg =  0.34012     Ug =  -120.63     Vg =  -3024.2     Wg =   1785.0
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   3000.0
+in cell: I =   31   J =   49   K =   13
+ Epg =  0.33300     Ug =  -25.576     Vg =  -3022.2     Wg =   1738.2
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   3000.0
+in cell: I =   23   J =   56   K =   11
+ Epg =   1.0000     Ug =  -118.25     Vg =   3095.4     Wg =  -1294.5
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   3000.0
+in cell: I =   14   J =   56   K =   18
+ Epg =   1.0000     Ug =   292.58     Vg =   4771.6     Wg = -0.44685E-02
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   3000.0
+in cell: I =   31   J =   49   K =   16
+ Epg =  0.36579     Ug =   22.088     Vg =   3115.0     Wg =  -1673.8
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+=============== Requested time limit reached =
+Batch wall time:        2.00 days
+Elapsed wall time:      2.00 days
+Term buffer:            3.00 m
+Simulation start time = 0.0000ms
+Simulation time reached = 0.5210s
+Elapsed real time = 1.998days
+Time spent in I/O = 18.80s

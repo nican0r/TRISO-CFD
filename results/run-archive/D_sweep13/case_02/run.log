@@ -1,0 +1,211 @@
+Using /opt/conda/envs/mfix-26.1.2/bin/mfixsolver_dmp.so
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+Fortran runtime warning: Namelist object 'description' truncated on read.
+At line 365 of file /home/cgw/miniforge3/envs/build/conda-bld/mfix-solver_1783452796896/work/model/read_namelist.f
+Fortran runtime warning: Namelist object 'description' truncated on read.
+ MFiX (26.1.2) simulation on host: ip-172-31-81-7.ec2.i
+ Run name: V_3D_SWEEP            Time:  3:11                    Date: 10-11-2026
+ Project version:
+________________________________________________________________________
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from open_files.f:394
+Mesh file was not found: V_3D_SWEEP.msh
+Mesh generation will be performed and a mesh file will be saved.
+ <<<<<-----------------------------------------------------------------
+Mesh file was successfully opened: V_3D_SWEEP.msh
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from dmp_modules/gridmap_mod.f:69
+     The preconditioner for the linear solver MIGHT NOT be
+     very efficient with DMP partitions in the y-axis
+ <<<<<-----------------------------------------------------------------
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from check_data/check_geometry.f:257
+Info: DES grid size:
+DESGRIDSEARCH_IMAX =       30
+DESGRIDSEARCH_JMAX =      110
+DESGRIDSEARCH_KMAX =       30
+ <<<<<-----------------------------------------------------------------
+ From GET_STL_FACET_COUNT: Counting STL facets...
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:711
+ Counting facets from geometry_0001.stl ...
+ <<<<<-----------------------------------------------------------------
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:737
+ Total number of STL facets found =       76848 
+ Maximum additional facets needed for BC/IS =           30
+ <<<<<-----------------------------------------------------------------
+ From GET_STL_DATA: Analyzing BCs...
+  BC_ID    BC_TYPE
+      1    CG_NSW
+ Number of CG BCs =      1
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:897
+ Reading geometry from geometry_0001.stl ...
+ <<<<<-----------------------------------------------------------------
+ STL file opened. Starting reading data...
+ Done reading file.
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:1067
+ BC STL file(s) successfully read.
+Total number of BC facets read =       76848 
+Number of valid facets         =       76848 
+Number of ignored facets       =           0 
+BC Geometry range from STL file:
+  X-range =   -2.5000000000000001E-002   2.5000000000000001E-002 
+  Y-range =   -2.0000000000000000E-002  0.20499999999999999      
+  Z-range =   -2.5000000000000001E-002   2.5000000000000001E-002
+ <<<<<-----------------------------------------------------------------
+ The file FACETS_IGNORED.stl was successfully written and is provided for convenience (it is not used by MFiX).
+ From Detect_stl_along_mfix_box:
+Grouping facets by BC patch...
+
+
+ >>>>>-----------------------------------------------------------------
+MESSAGE from cartesian_grid/get_stl_data.f:2130
+ Number of active facets (BCs not flush with MFiX box) =  76848
+ <<<<<-----------------------------------------------------------------
+ The file FACETS_READ.stl was successfully written and is provided for convenience (it is not used by MFiX).
+ INITIALIZING VELOCITY NODES...
+ ESTIMATING POTENTIAL SCALAR CUT CELLS...
+ INTERSECTING GEOMETRY WITH SCALAR CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR SCALAR CELLS...
+ INTERSECTING GEOMETRY WITH U-MOMENTUM CELLS...
+ INTERSECTING GEOMETRY WITH V-MOMENTUM CELLS...
+ INTERSECTING GEOMETRY WITH W-MOMENTUM CELLS...
+ SETTING CUT CELL TREATMENT FLAGS...
+ COMPUTING INTERPOLATION FACTORS IN U-MOMENTUM CELLS...
+ COMPUTING INTERPOLATION FACTORS IN V-MOMENTUM CELLS...
+ COMPUTING INTERPOLATION FACTORS IN W-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR U-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR V-MOMENTUM CELLS...
+ COMPUTING 1/DX, 1/DY, 1/DZ FOR W-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR U-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR V-MOMENTUM CELLS...
+ FINDING MASTER CELLS FOR W-MOMENTUM CELLS...
+============================================================================
+ MESH STATISTICS:
+============================================================================
+ NUMBER OF CELLS          =    99000
+ NUMBER OF STANDARD CELLS =    38056 ( 38.44 % of Total)
+ NUMBER OF CUT CELLS      =     9512 (  9.61 % of Total)
+ NUMBER OF FLUID CELLS    =    47568 ( 48.05 % of Total)
+ NUMBER OF BLOCKED CELLS  =    51432 ( 51.95 % of Total)
+============================================================================
+ Cartesian grid preprocessing completed in     0.34s
+Preprocessing geometry for DES.
+DES geometry preprocessing complete.
+  Saving Mesh connectivity and flags...
+  Setting master from flags...
+  Gather and Write MasterList...
+  Saving Mesh info for Scalar cells...
+  Saving Mesh info for U-MOMENTUM cells...
+  Saving Mesh info for V-MOMENTUM cells...
+  Saving Mesh info for W-MOMENTUM cells...
+ WROTE BOUNDARY IN VTK FILE : V_3D_SWEEP_boundary.vtk
+============================================================================
+ PRE_PROCESSING COMPLETE. 
+============================================================================
+ From GET_STL_DATA_IS: Analyzing ISs...
+  IS_ID    IS_TYPE
+ Number of IS using STL =      0
+Initial DES particle array size: 4
+
+
+ >>>>>=================================================================
+WARNING from check_data/check_output_control.f:983
+Warning 4455: Monitor region   3 has no variables selected.
+ <<<<<=================================================================
+   Outflow BC defined: IJK_P_g remaining undefined.
+Generating initial parcel configuration:
+  |-------------------------------------------------------------------|
+  | IC region:   2                                                    |
+  |-------------------------------------------------------------------|
+  | Phase | Num. Comp | Num. Real |Statistical|    EPs    |    EPs    |
+  |   ID  |  Parcels  | Particles |   Weight  | Specified |   Actual  |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+  |    1  |     31996 |   1.3E+05 |  4.20E+00 |  5.70E-01 |  5.68E-01 |
+  |-------|-----------|-----------|-----------|-----------|-----------|
+Total number of particles:           31996
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   517.46
+in cell: I =   15   J =    3   K =   15
+ Epg =  0.99997     Ug =   155.33     Vg =  -1307.2     Wg =   147.80
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   517.46
+in cell: I =   17   J =   10   K =   16
+ Epg =  0.99860     Ug =   411.40     Vg =  -717.73     Wg =  -506.61
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   517.46
+in cell: I =   15   J =    8   K =   15
+ Epg =   1.0000     Ug =   32.974     Vg =  -650.72     Wg =   18.594
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+
+
+ >>>>>=================================================================
+WARNING from utilities_mod.f:170
+Velocity exceeds limit:   517.46
+in cell: I =   16   J =   10   K =   17
+ Epg =   1.0000     Ug =   211.32     Vg =  -439.26     Wg =   715.18
+To change the limit, adjust the scale factor MAX_INLET_VEL_FAC.
+ <<<<<=================================================================
+Simulation start time = 0.0000ms
+Simulation time reached = 5.500s
+Elapsed real time = 3.170h
+Time spent in I/O = 27.28s
