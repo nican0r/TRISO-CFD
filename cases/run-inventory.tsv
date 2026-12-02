@@ -1,0 +1,129 @@
+run_dir	n_output_files	output_bytes	first_mtime	last_mtime	s3_prefix	s3_objects	s3_bytes	local_files_matched_in_s3_by_name_and_size	local_files_missing_in_s3	local_files_size_differs
+cases/C26_3d/c01	1	19442886	2026-10-17	2026-10-17	s3://triso-cfd-mfix/results/c01/	457	917854291	1	0	0
+cases/C26_3d/c01_apex_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c01_apex_v232	468	935788823	2026-10-25	2026-10-27	s3://triso-cfd-mfix/results/c01_apex_v232/	459	933640704	460	8	0
+cases/C26_3d/c01_aws4_timing	1	19442886	2026-10-19	2026-10-19	s3://triso-cfd-mfix/results/c01_aws4_timing/	44	118616651	1	0	0
+cases/C26_3d/c01_aws9_timing	1	19442886	2026-10-19	2026-10-19	s3://triso-cfd-mfix/results/c01_aws9_timing/	44	118738447	1	0	0
+cases/C26_3d/c01_fullface_bore_mom_nointerp_bvk_v232	467	966564885	2026-11-02	2026-11-03	s3://triso-cfd-mfix/results/c01_fullface_bore_mom_nointerp_bvk_v232/	459	964331329	460	7	0
+cases/C26_3d/c01_fullface_bore_mom_nointerp_tgs_clip050_v232	467	966169699	2026-11-02	2026-11-03	s3://triso-cfd-mfix/results/c01_fullface_bore_mom_nointerp_tgs_clip050_v232/	459	963936191	460	7	0
+cases/C26_3d/c01_fullface_bore_mom_nointerp_v232	468	982899672	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c01_fullface_bore_mom_nointerp_v232/	459	980666215	460	8	0
+cases/C26_3d/c01_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c01_gridmap_check	1	78595075	2026-10-17	2026-10-17	s3://triso-cfd-mfix/results/c01_gridmap_check/	53	291192084	1	0	0
+cases/C26_3d/c01_massonly	1	19442886	2026-10-19	2026-10-19	s3://triso-cfd-mfix/results/c01_massonly/	458	917616588	1	0	0
+cases/C26_3d/c01_massonly_axisface	9	19453258	2026-10-20	2026-10-25	s3://triso-cfd-mfix/results/c01_massonly_axisface/	457	904105986	1	8	0
+cases/C26_3d/c01_massonly_axisface_smoke	204	352279035	2026-10-20	2026-10-21		0	0	0	204	0
+cases/C26_3d/c01_momentum24	9	19453283	2026-10-22	2026-10-25	s3://triso-cfd-mfix/results/c01_momentum24/	457	885062170	1	8	0
+cases/C26_3d/c01_point_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c01_smoke	1	78595075	2026-10-16	2026-10-16	s3://triso-cfd-mfix/results/c01_smoke/	198	512157977	1	0	0
+cases/C26_3d/c01_smoke_r2	1	78595075	2026-10-17	2026-10-17	s3://triso-cfd-mfix/results/c01_smoke_r2/	200	515379400	1	0	0
+cases/C26_3d/c01_smoke_r3	196	353979965	2026-10-17	2026-10-17		0	0	0	196	0
+cases/C26_3d/c01_smoke_r4_massonly	197	355265562	2026-10-19	2026-10-19		0	0	0	197	0
+cases/C26_3d/c01_smoke_r5_dpvm_noclip	42	121455636	2026-10-19	2026-10-19		0	0	0	42	0
+cases/C26_3d/c01_smoke_r5_noclip	1	19442886	2026-10-19	2026-10-19		0	0	0	1	0
+cases/C26_3d/c01_smoke_r6_clip030	196	353975461	2026-10-19	2026-10-19		0	0	0	196	0
+cases/C26_3d/c01_stl_h_timing	39	117265367	2026-10-17	2026-10-17		0	0	0	39	0
+cases/C26_3d/c01_stl_q_timing	39	277276670	2026-10-17	2026-10-17		0	0	0	39	0
+cases/C26_3d/c02	1	19442886	2026-10-19	2026-10-19		0	0	0	1	0
+cases/C26_3d/c02_apex	1	2137579	2026-10-24	2026-10-24		0	0	0	1	0
+cases/C26_3d/c02_apex_dry	1	2137579	2026-10-24	2026-10-24		0	0	0	1	0
+cases/C26_3d/c02_apex_mom_v232	8	2148070	2026-10-25	2026-10-26	s3://triso-cfd-mfix/results/c02_apex_mom_v232/	459	933172575	1	7	0
+cases/C26_3d/c02_apex_smoke03	1	2137579	2026-10-24	2026-10-24	s3://triso-cfd-mfix/results/c02_apex_smoke03/	254	474955086	1	0	0
+cases/C26_3d/c02_apex_v232	469	936980541	2026-10-24	2026-10-27	s3://triso-cfd-mfix/results/c02_apex_v232/	460	934832499	461	8	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_bvk_smoke05	400	793575945	2026-11-01	2026-11-01	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_bvk_smoke05/	399	791353122	400	0	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_bvk_v232	467	976642028	2026-11-02	2026-11-03	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_bvk_v232/	459	974408561	460	7	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_difelice_smoke05	400	792027529	2026-11-02	2026-11-02	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_difelice_smoke05/	399	789804706	400	0	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_gidaspow_smoke05	400	793002769	2026-11-01	2026-11-01	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_gidaspow_smoke05/	399	790779946	400	0	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_kochhill_smoke05	400	793381296	2026-11-02	2026-11-02	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_kochhill_smoke05/	399	791158473	400	0	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_syamobrien_smoke05	400	791592462	2026-11-02	2026-11-02	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_syamobrien_smoke05/	399	789369639	400	0	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_tgs_clip050_1s	560	1249967629	2026-11-02	2026-11-02	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_tgs_clip050_1s/	559	1247744806	560	0	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_tgs_clip050_smoke05	400	793143059	2026-11-01	2026-11-01	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_tgs_clip050_smoke05/	399	790920236	400	0	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_tgs_clip050_v232	467	975969567	2026-11-02	2026-11-03	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_tgs_clip050_v232/	459	973736055	460	7	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_tpkkv_smoke05	400	793352977	2026-11-02	2026-11-02	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_tpkkv_smoke05/	399	791130154	400	0	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_v232	468	983885973	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_v232/	459	981652511	460	8	0
+cases/C26_3d/c02_fullface_bore_mom_nointerp_wenyu_smoke05	401	794498369	2026-11-02	2026-11-02	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_nointerp_wenyu_smoke05/	400	792275546	401	0	0
+cases/C26_3d/c02_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c02_fullface_bore_mom_v232_smoke05	401	789360349	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c02_fullface_bore_mom_v232_smoke05/	399	787137526	400	1	0
+cases/C26_3d/c02_fullface_mom_v232_smoke05	1	2141051	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c02_massonly	1	19442886	2026-10-19	2026-10-19	s3://triso-cfd-mfix/results/c02_massonly/	458	917623027	1	0	0
+cases/C26_3d/c02_massonly_axisface	9	19453238	2026-10-20	2026-10-25	s3://triso-cfd-mfix/results/c02_massonly_axisface/	459	906695009	1	8	0
+cases/C26_3d/c02_momentum24	9	19453249	2026-10-22	2026-10-25	s3://triso-cfd-mfix/results/c02_momentum24/	458	886411591	1	8	0
+cases/C26_3d/c02_momentum24_nointerp	8	19453229	2026-10-23	2026-10-25	s3://triso-cfd-mfix/results/c02_momentum24_nointerp/	457	890535118	1	7	0
+cases/C26_3d/c02_momentum24_nointerp_smoke03	1	19442886	2026-10-23	2026-10-23	s3://triso-cfd-mfix/results/c02_momentum24_nointerp_smoke03/	254	522028846	1	0	0
+cases/C26_3d/c02_point_mom_v232	8	2147963	2026-10-24	2026-10-25	s3://triso-cfd-mfix/results/c02_point_mom_v232/	459	936831612	1	7	0
+cases/C26_3d/c02_point_mom_v232_smoke05	1	2137579	2026-10-24	2026-10-24	s3://triso-cfd-mfix/results/c02_point_mom_v232_smoke05/	399	772690301	1	0	0
+cases/C26_3d/c02_point_v232	8	2147979	2026-10-24	2026-10-25	s3://triso-cfd-mfix/results/c02_point_v232/	461	937752566	1	7	0
+cases/C26_3d/c02_point_v232_smoke05	1	2137579	2026-10-24	2026-10-24	s3://triso-cfd-mfix/results/c02_point_v232_smoke05/	399	772107183	1	0	0
+cases/C26_3d/c02_smoke	200	355395213	2026-10-19	2026-10-19		0	0	0	200	0
+cases/C26_3d/c03	1	19442886	2026-10-19	2026-10-19		0	0	0	1	0
+cases/C26_3d/c03_apex_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c03_apex_v232	468	935477889	2026-10-25	2026-10-27	s3://triso-cfd-mfix/results/c03_apex_v232/	459	933329863	460	8	0
+cases/C26_3d/c03_fullface_bore_mom_nointerp_bvk_v232	467	981931865	2026-11-02	2026-11-03	s3://triso-cfd-mfix/results/c03_fullface_bore_mom_nointerp_bvk_v232/	459	979698383	460	7	0
+cases/C26_3d/c03_fullface_bore_mom_nointerp_tgs_clip050_v232	467	981348790	2026-11-02	2026-11-03	s3://triso-cfd-mfix/results/c03_fullface_bore_mom_nointerp_tgs_clip050_v232/	459	979115237	460	7	0
+cases/C26_3d/c03_fullface_bore_mom_nointerp_v232	467	981738621	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c03_fullface_bore_mom_nointerp_v232/	458	979505176	459	8	0
+cases/C26_3d/c03_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c03_massonly	1	19442886	2026-10-19	2026-10-19	s3://triso-cfd-mfix/results/c03_massonly/	458	917645902	1	0	0
+cases/C26_3d/c03_massonly_axisface	9	19453153	2026-10-20	2026-10-25	s3://triso-cfd-mfix/results/c03_massonly_axisface/	459	906654370	1	8	0
+cases/C26_3d/c03_momentum24	9	19453145	2026-10-22	2026-10-25	s3://triso-cfd-mfix/results/c03_momentum24/	459	887826637	1	8	0
+cases/C26_3d/c03_point_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c04_apex_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c04_apex_v232	468	801280795	2026-10-25	2026-10-27	s3://triso-cfd-mfix/results/c04_apex_v232/	459	799133852	460	8	0
+cases/C26_3d/c04_fullface_bore_mom_nointerp_v232	468	847014200	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c04_fullface_bore_mom_nointerp_v232/	459	844781107	460	8	0
+cases/C26_3d/c04_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c04_massonly	7	19450443	2026-10-19	2026-10-25	s3://triso-cfd-mfix/results/c04_massonly/	458	780294013	1	6	0
+cases/C26_3d/c04_massonly_axisface	9	19452877	2026-10-21	2026-10-25	s3://triso-cfd-mfix/results/c04_massonly_axisface/	457	766284493	1	8	0
+cases/C26_3d/c04_massonly_smoke	199	292800218	2026-10-19	2026-10-19		0	0	0	199	0
+cases/C26_3d/c04_momentum24	1	19442886	2026-10-22	2026-10-22	s3://triso-cfd-mfix/results/c04_momentum24/	458	749130251	1	0	0
+cases/C26_3d/c04_point_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c05_apex_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c05_apex_v232	468	710153100	2026-10-25	2026-10-27	s3://triso-cfd-mfix/results/c05_apex_v232/	459	708006283	460	8	0
+cases/C26_3d/c05_fullface_bore_mom_nointerp_v232	468	737576993	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c05_fullface_bore_mom_nointerp_v232/	459	735343795	460	8	0
+cases/C26_3d/c05_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c05_massonly	7	19450450	2026-10-19	2026-10-25	s3://triso-cfd-mfix/results/c05_massonly/	458	684381082	1	6	0
+cases/C26_3d/c05_massonly_axisface	9	19452875	2026-10-21	2026-10-25	s3://triso-cfd-mfix/results/c05_massonly_axisface/	457	670679913	1	8	0
+cases/C26_3d/c05_momentum24	1	19442886	2026-10-22	2026-10-22	s3://triso-cfd-mfix/results/c05_momentum24/	458	653258346	1	0	0
+cases/C26_3d/c05_point_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c06_apex_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c06_apex_v232	468	634543975	2026-10-25	2026-10-27	s3://triso-cfd-mfix/results/c06_apex_v232/	459	632397156	460	8	0
+cases/C26_3d/c06_fullface_bore_mom_nointerp_v232	469	654608363	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c06_fullface_bore_mom_nointerp_v232/	460	652375178	461	8	0
+cases/C26_3d/c06_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c06_massonly	7	19450345	2026-10-19	2026-10-25	s3://triso-cfd-mfix/results/c06_massonly/	459	610627967	1	6	0
+cases/C26_3d/c06_massonly_axisface	9	19452871	2026-10-21	2026-10-25	s3://triso-cfd-mfix/results/c06_massonly_axisface/	458	596942727	1	8	0
+cases/C26_3d/c06_momentum24	1	19442886	2026-10-22	2026-10-22	s3://triso-cfd-mfix/results/c06_momentum24/	458	578944187	1	0	0
+cases/C26_3d/c06_point_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c07_apex_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c07_apex_v232	468	591903551	2026-10-25	2026-10-27	s3://triso-cfd-mfix/results/c07_apex_v232/	459	589756606	460	8	0
+cases/C26_3d/c07_fullface_bore_mom_nointerp_v232	468	615171186	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c07_fullface_bore_mom_nointerp_v232/	459	612937978	460	8	0
+cases/C26_3d/c07_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c07_massonly	7	19450449	2026-10-19	2026-10-25	s3://triso-cfd-mfix/results/c07_massonly/	458	570499938	1	6	0
+cases/C26_3d/c07_massonly_axisface	1	19442886	2026-10-21	2026-10-21	s3://triso-cfd-mfix/results/c07_massonly_axisface/	458	557477533	1	0	0
+cases/C26_3d/c07_massonly_smoke	199	199777693	2026-10-19	2026-10-19		0	0	0	199	0
+cases/C26_3d/c07_momentum24	1	19442886	2026-10-22	2026-10-22	s3://triso-cfd-mfix/results/c07_momentum24/	459	539773947	1	0	0
+cases/C26_3d/c07_point_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c07_q18_smoke	199	200009626	2026-10-19	2026-10-19		0	0	0	199	0
+cases/C26_3d/c07_smoke	199	199842708	2026-10-19	2026-10-19		0	0	0	199	0
+cases/C26_3d/c08_apex_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c08_apex_v232	468	764729353	2026-10-25	2026-10-27	s3://triso-cfd-mfix/results/c08_apex_v232/	459	762582502	460	8	0
+cases/C26_3d/c08_fullface_bore_mom_nointerp_v232	468	807335664	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c08_fullface_bore_mom_nointerp_v232/	459	805102698	460	8	0
+cases/C26_3d/c08_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c08_massonly	7	19450264	2026-10-19	2026-10-25	s3://triso-cfd-mfix/results/c08_massonly/	458	746025296	1	6	0
+cases/C26_3d/c08_massonly_axisface	9	19452738	2026-10-21	2026-10-25	s3://triso-cfd-mfix/results/c08_massonly_axisface/	457	732953243	1	8	0
+cases/C26_3d/c08_momentum24	1	19442886	2026-10-22	2026-10-22	s3://triso-cfd-mfix/results/c08_momentum24/	459	715726890	1	0	0
+cases/C26_3d/c08_point_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c09_apex_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c09_apex_v232	467	1054138050	2026-10-25	2026-10-27	s3://triso-cfd-mfix/results/c09_apex_v232/	458	1051991131	459	8	0
+cases/C26_3d/c09_fullface_bore_mom_nointerp_v232	468	1102777584	2026-10-27	2026-10-29	s3://triso-cfd-mfix/results/c09_fullface_bore_mom_nointerp_v232/	459	1100544519	460	8	0
+cases/C26_3d/c09_fullface_bore_mom_v232	1	2222823	2026-10-27	2026-10-27		0	0	0	1	0
+cases/C26_3d/c09_massonly	7	19450445	2026-10-19	2026-10-25	s3://triso-cfd-mfix/results/c09_massonly/	458	1038428470	1	6	0
+cases/C26_3d/c09_massonly_axisface	1	19442886	2026-10-21	2026-10-21	s3://triso-cfd-mfix/results/c09_massonly_axisface/	457	1024745983	1	0	0
+cases/C26_3d/c09_momentum24	1	19442886	2026-10-22	2026-10-22	s3://triso-cfd-mfix/results/c09_momentum24/	459	1008884752	1	0	0
+cases/C26_3d/c09_point_mom_v232	1	2137579	2026-10-25	2026-10-25		0	0	0	1	0
+cases/C26_3d/c09_smoke	200	409333805	2026-10-19	2026-10-19		0	0	0	200	0
+cases/V_2d/day9	87	61840778	2026-10-07	2026-10-07		0	0	0	87	0
+cases/fb_sweep/u0p30_base	288	137893140	2026-10-03	2026-10-03		0	0	0	288	0
+cases/fb_sweep/u0p50_base	285	136198115	2026-10-03	2026-10-03		0	0	0	285	0
+cases/fb_sweep/u0p70_base	285	136142483	2026-10-03	2026-10-03		0	0	0	285	0
+cases/fb_sweep/u0p90_base	282	135469842	2026-10-03	2026-10-03		0	0	0	282	0
+cases/fb_sweep/u1p10_base	279	133758667	2026-10-03	2026-10-03		0	0	0	279	0
+cases/fb_sweep/u1p30_base	270	129080233	2026-10-03	2026-10-03		0	0	0	270	0
+cases/fb_sweep/u1p60_base	182	87159377	2026-10-03	2026-10-03		0	0	0	182	0
+cases/fb_sweep/u2p00_base	182	88220533	2026-10-03	2026-10-03		0	0	0	182	0
