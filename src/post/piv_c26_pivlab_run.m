@@ -62,7 +62,7 @@ arguments
     opts.int3 (1,1) double = 32               % pass 3 window [px] (used when passes >= 3)
     opts.int4 (1,1) double = 32               % pass 4 window [px] (used when passes >= 4)
     opts.max_pairs (1,1) double = Inf
-    opts.pivlab_root (1,1) string = fullfile(userpath, 'PIVlab')
+    opts.pivlab_root (1,1) string = fullfile(getenv('HOME'), 'MATLAB-toolboxes', 'PIVlab')  % 3.14 release clone, outside iCloud-synced ~/Documents
     opts.quiet (1,1) logical = false
 end
 

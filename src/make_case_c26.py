@@ -52,6 +52,17 @@ STL_BUILDERS = ("implicit", "parametric_apex", "parametric_fullface")
 # Error 2000).  The template leaves them out for 23.2.
 MFIX_VERSIONS = ("26.1.2", "23.2")
 
+# DRAG_TYPE values the drag_type override accepts: the single-diameter and
+# polydisperse closures that des/drag_gp_des.f evaluates for DEM/CGP parcels
+# in both releases (SELECT CASE(DRAG_TYPE_ENUM); valid DRAG_TYPE strings in
+# check_data/check_solids_common_all.f:251-273, 23.2).  Left out: USER_DRAG
+# (needs a usr_drag.f), the SQP_* closures (superquadric particles), and
+# GAO / SARKAR / RADL (particle-density closures not considered here).
+DRAG_TYPES = ("TGS", "GIDASPOW", "GIDASPOW_PCF", "GIDASPOW_BLEND",
+              "GIDASPOW_BLEND_PCF", "WEN_YU", "WEN_YU_PCF", "KOCH_HILL",
+              "KOCH_HILL_PCF", "BVK", "TPKKV", "SYAM_OBRIEN", "DIFELICE",
+              "DIFELICE_GANSER")
+
 
 def load_sweep() -> dict:
     """Return params/sweep_C26.yaml (flow / coating-stage / charge matrix)."""
@@ -194,6 +205,7 @@ def build_C26_3d_params(
     ps_point: bool | None = None,
     epg_clip: float | None = None,
     interp_scheme: str | None = None,
+    drag_type: str | None = None,
     axis_on_face: bool | None = None,
     vtk_dt_background_s: float | None = None,
     stl_builder: str | None = None,
@@ -245,6 +257,10 @@ def build_C26_3d_params(
                des_interp_mean_fields false (check_solids_common_discrete.f
                "Cannot use interpolation when no scheme is selected"), which
                the deck then writes.
+    drag_type : DRAG_TYPE override, one of DRAG_TYPES; default
+               geometry.yaml ``drag_type`` (TGS, C26 2.2.1).  For closure
+               sensitivity screens only (notes/c26_conry2026_case.md, "drag
+               closure test"); C26 Table 1 / 2.2.1 is TGS.
     axis_on_face : grid layout; default geometry.yaml ``axis_on_cell_face``.
                False: odd cell count, axis at a cell centre, one-cell point
                source.  True: C26's layout, even count with the axis on the
@@ -295,6 +311,9 @@ def build_C26_3d_params(
         raise ValueError(f"epg_clip must be in (0, 1), got {epg_clip}")
     if scheme not in ("LINEAR_HAT", "SQUARE_DPVM", "NONE"):
         raise ValueError(f"interp_scheme must be LINEAR_HAT, SQUARE_DPVM or NONE, got {scheme!r}")
+    drag = str(drag_type or dem["drag_type"])
+    if drag not in DRAG_TYPES:
+        raise ValueError(f"drag_type must be one of {DRAG_TYPES}, got {drag!r}")
     mfix_version = str(numerics["mfix_version"] if mfix_version is None else mfix_version)
     if mfix_version not in MFIX_VERSIONS:
         raise ValueError(f"mfix_version must be one of {MFIX_VERSIONS}, got {mfix_version!r}")
@@ -617,7 +636,7 @@ def build_C26_3d_params(
         "dx_over_d_parcel": dx_m / d_parcel,
         "dt_rayleigh_s": dt_rayleigh_s,
         # DEM closure (C26 Table 1; mew_w fixed at the Table 1 baseline)
-        "drag_type": str(dem["drag_type"]),
+        "drag_type": drag,
         "kn": float(dem["kn"]), "kn_w": float(dem["kn_w"]),
         "kt_fac": float(dem["kt_fac"]), "kt_w_fac": float(dem["kt_w_fac"]),
         "mew": float(dem["mew"]), "mew_w": mew_w,

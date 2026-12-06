@@ -492,6 +492,7 @@ def analyse_run(run, params=None, stride=1, max_frames=None, on_pair=None):
         "case": str(m["case_id"]), "run_dir": str(run), "flow_slpm": flow,
         "window_t0_s": frames[0][0], "window_t1_s": frames[-1][0], "n_pairs": n,
         "bed_surface_m": y_s, "map_bottom_m": y_map, "map_height_m": H, "panel_flow_slpm": pflow,
+        "bed_surface_percentile": float(p["spout_map"]["bed_surface_percentile"]),
         "view_axis": cam["view_axis"], "empty_windows": mode,
         "pixel_m": px, "windows_px": wins, "step_px": step,
         "empty_window_frac": float(np.mean(empty_frac)),
@@ -541,7 +542,8 @@ def caption(res):
             f"{1e3 * res['pixel_m']:.2f} mm/px; windows {'/'.join(map(str, res['windows_px']))} px, "
             f"step {res['step_px']} px. Map: |mean vector| (empty windows: {res['empty_windows']}) "
             f"from y = {1e3 * res['map_bottom_m']:.1f} mm "
-            f"(bed surface {1e3 * res['bed_surface_m']:.1f} mm), {1e3 * res['map_height_m']:.1f} mm tall. "
+            f"(bed surface {1e3 * res['bed_surface_m']:.1f} mm, "
+            f"p{res.get('bed_surface_percentile', 95):g} of annulus parcel y), {1e3 * res['map_height_m']:.1f} mm tall. "
             f"Wall: 4 mm box at y = {1e3 * res['wall_roi_center_m'][1]:.1f} mm, downward +.")
 
 
@@ -601,8 +603,12 @@ def main(argv=None):
     ap.add_argument("--tag", default="", help="appended to output file names")
     ap.add_argument("--stride", type=int, default=1, help="use every n-th frame (checks only)")
     ap.add_argument("--max-frames", type=int, default=None, help="cap on frames (checks only)")
+    ap.add_argument("--bed-surface-percentile", type=float, default=None,
+                    help="override params spout_map.bed_surface_percentile (rescore, notes)")
     a = ap.parse_args(argv)
     p = load_params()
+    if a.bed_surface_percentile is not None:
+        p["spout_map"]["bed_surface_percentile"] = a.bed_surface_percentile
     t_start = time.time()
     res = analyse_run(a.run, p, a.stride, a.max_frames)
     run_name = a.run.parent.name if a.run.name == "aws_out" else a.run.name   # c01, c01_massonly

@@ -211,6 +211,23 @@ def test_epg_clip_override(p01, tmp_path):
         build_C26_3d_params(_case("c01"), epg_clip=1.2)
 
 
+def test_drag_type_override(p01, tmp_path):
+    """TGS (C26 2.2.1) by default; the override writes only drag_type."""
+    out = tmp_path / "a.mfx"
+    render_case(C26_TEMPLATE, p01, out)
+    base = out.read_text()
+    assert p01["drag_type"] == "TGS"
+    assert re.search(r"^\s*drag_type\s*=\s*'TGS'\s*$", base, re.M)
+    p = build_C26_3d_params(_case("c01"), drag_type="GIDASPOW")
+    render_case(C26_TEMPLATE, p, out)
+    txt = out.read_text()
+    assert re.search(r"^\s*drag_type\s*=\s*'GIDASPOW'\s*$", txt, re.M)
+    diff = [(a, b) for a, b in zip(base.splitlines(), txt.splitlines()) if a != b]
+    assert len(diff) == 1 and "drag_type" in diff[0][0]
+    with pytest.raises(ValueError):
+        build_C26_3d_params(_case("c01"), drag_type="USER_DRAG")
+
+
 def test_interp_scheme_switch_writes_width(p01, tmp_path):
     out = tmp_path / "a.mfx"
     render_case(C26_TEMPLATE, p01, out)
