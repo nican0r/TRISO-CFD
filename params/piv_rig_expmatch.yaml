@@ -8,6 +8,16 @@ cases:                       # model case -> experiment condition and the run wh
   s1: {condition: MS, camera_run: MS05_S}   # a1-a3 with steel contact values (e 0.9, mu 0.3;
   s2: {condition: IS, camera_run: IS05_S}   #   implementation-steps/10, "Steel contact values")
   s3: {condition: OS, camera_run: OS05_S}
+  f1: {condition: MS, camera_run: MS05_S}   # a1-a3 with friction 0.3 only (restitution 0.5; sweep rows f1-f3)
+  f2: {condition: IS, camera_run: IS05_S}
+  f3: {condition: OS, camera_run: OS05_S}
+  e1: {condition: MS, camera_run: MS05_S}   # a1-a3 with restitution 0.9 only (friction 0.1; sweep rows e1-e3)
+  e2: {condition: IS, camera_run: IS05_S}
+  e3: {condition: OS, camera_run: OS05_S}
+  w2: {condition: IS, camera_run: IS05_S}   # a2 with the wet-wall stand-in (mew_w 0.4, wall-only adhesion; sweep row w2)
+  fw1: {condition: MS, camera_run: MS05_S}  # f1-f3 with w2's wall adhesion and wall rolling friction 0.1
+  fw2: {condition: IS, camera_run: IS05_S}  #   (sweep rows fw1-fw3)
+  fw3: {condition: OS, camera_run: OS05_S}
 replicates: ["04", "05", "06"]
 
 spout:                       # window S: the model rendered into the experiment's iPhone frames

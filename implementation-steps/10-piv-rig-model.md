@@ -26,8 +26,14 @@ they finished on 2026-11-09 and all three score `SPOUTS`, `a1` with a health
 FAIL for one parcel left in the bore. On 2026-11-09 the model was
 compared with the rig's own PIV for the first time (see "First comparison") and
 `s1`–`s3`, the air cases with steel contact values, were built and dry-run (see
-"Steel contact values") and submitted the same day. Nothing here is validated
-against the experiment.**
+"Steel contact values") and submitted the same day. Between 2026-11-20 and
+2026-12-01 the contact values were varied one at a time (`f1`–`f3`, `e1`–`e3`)
+and wall adhesion and wall rolling friction were added (`w2`, `fw1`–`fw3`); on
+2026-12-03 all of them were compared with the rig's 2026-11-15 PIV session.
+`fw1`–`fw3` are the first runs whose wall layer falls inside the experiment's
+range, and they are the closest set on the fountain at the two higher flows but
+not at the lowest (see "Contact and wall parameters against the 2026-11-15
+experiment"). Nothing here is validated against the experiment.**
 
 The rig is added alongside C26, not in place of it. C26 decks and STLs still
 render byte-identical (checked for three decks, including the production
@@ -903,6 +909,211 @@ expectation, stated before the runs: a wider and denser fountain with slower
 grains and a slower wall layer. A result in the other direction, or no change,
 rules the contact values out as the explanation and leaves drag and the gas
 split (plug bypass) as the candidates.
+
+## Contact and wall parameters against the 2026-11-15 experiment (2026-12-03)
+
+This section covers the runs made after `s1`–`s3` and their comparison with the
+rig's second PIV session. In short: friction 0.3 with wall adhesion and wall
+rolling friction (`fw1`–`fw3`) is the closest set so far. It matches the wall
+layer at all three flows and is the best set on the fountain at the mid and
+high flows. At the low flow its fountain is a poor match, and the baseline `a1`
+is closer. The wall values are assumed, each was run once, and no comparison
+here has a pass threshold, so nothing is validated.
+
+### The runs
+
+All use 60 g of steel balls (822 µm in the model) in compressed air at readings
+24 / 26.5 / 30 (24.98 / 27.72 / 31.63 slpm), TGS drag, gas-fraction floor 0.42,
+3 s. The suffix 1 / 2 / 3 is the flow. Only the DEM block differs
+(`params/geometry.yaml`, selected by `dem_case` in `params/sweep_piv_rig.yaml`).
+
+| Set | Ball and wall friction | Restitution | Wall adhesion | Wall rolling friction | Block |
+|---|---|---|---|---|---|
+| `a` | 0.1 | 0.5 | none | none | `spouted_bed_piv_rig_3d_dem` |
+| `s` | 0.3 | 0.9 | none | none | `…_dem_steel` |
+| `f` | 0.3 | 0.5 | none | none | `…_dem_friction` |
+| `e` | 0.1 | 0.9 | none | none | `…_dem_restitution` |
+| `w2` (mid flow only) | 0.1 ball, 0.4 wall | 0.5 | 5 ball weights | none | `…_dem_wetwall` |
+| `fw` | 0.3 | 0.5 | 5 ball weights | 0.1 | `…_dem_friction_wetwall` |
+
+`f` and `e` take the steel block's two changes one at a time (your request of
+2026-11-20), because `s` changed both and lost the spout at the low flow. `w2`
+(2026-11-23) and `fw` (2026-11-30) add a wall pull as a stand-in for a water
+film on the tube wall, which you suspected.
+
+### Where the wall values come from
+
+Every value below is assumed and was set before any run with it. None was
+tuned to the experiment. The reasoning is in the comments of
+`params/geometry.yaml` (lines 1128–1185) and is repeated here because it is
+written nowhere else.
+
+- **Adhesion, 5 ball weights (1.08e-4 N).** A water bridge between one ball and
+  a fully wetted wall holds at most 4πRγ = 3.7e-4 N, 17 ball weights. Five is
+  about 30 % of that bound. Why 30 % and not another fraction is not recorded.
+- **Adhesion range.** Constant below a 20 µm gap and gone by 40 µm, "a thin
+  water film". No derivation.
+- **How it is applied.** MFiX 23.2 has no liquid-bridge model, so its van der
+  Waals wall force stands in, with the ball-ball Hamaker constant at zero. It
+  acts on every wall, the cone included.
+- **Wall rolling friction, 0.1.** `w2` left the wall layer moving, presumably
+  because the balls roll. A lone ball on the 60° cone wall under the wall pull
+  is held above 0.079 (`tests/test_make_case_piv_rig.py` recomputes it); 0.1 is
+  just above that.
+- **Friction 0.3.** The Case V block's value for hard particles. Of `a`, `s`,
+  `f` and `e`, only friction 0.3 with restitution 0.5 keeps the spout at all
+  three flows while slowing the wall layer.
+
+### Scores (fountain window 2.4–3.0 s, spout-closed share over 0.5–3 s)
+
+All ten runs exit 0 at t = 3 s. Stages `run_<id>_3s` of
+`params/piv_rig_acceptance.yaml` reuse r01's limits and were added before each
+set's results.
+
+| Run | Outcome | Health | Spout-closed share (d20) | Parcels lost | Parcel height above the orifice, p99 / p99.9 (mm) |
+|---|---|---|---|---|---|
+| `f1` / `f2` / `f3` | SPOUTS ×3 | PASS ×3 | 0.14 / 0.08 / 0.06 | 0.07 / 0.06 / 0.12 % | 57 / 89, 74 / 111, 102 / 160 |
+| `e1` / `e2` / `e3` | NO SPOUT, SPOUTS, SPOUTS | FAIL (`no_bore_entry`), PASS, PASS | 0.48 / 0.30 / 0.12 | 0.13 / 0.25 / 0.24 % | 37 / 41, 42 / 50, 52 / 63 |
+| `w2` | SPOUTS | PASS | 0.26 | 0.12 % | 80 / 153 |
+| `fw1` / `fw2` / `fw3` | SPOUTS ×3 | PASS ×3 | 0.08 / 0.02 / 0.00 | 0.02 / 0.02 / 0.13 % | 67 / 119, 94 / 163, 124 / 228 |
+
+- **Restitution, not friction, collapsed the `s` fountains.** The `e` runs
+  reproduce `s1`–`s3` (dense top 6 / 13 / 24 mm against 4 / 9 / 25).
+- **The score's dense top is not used here.** Its bed surface (95th percentile
+  of parcel height at r ≥ 13.5 mm) reads up to 99 mm in `f`, `w2` and `fw`
+  because fountain rain enters the percentile; parcels slower than 0.1 m/s put
+  the bed at 32–33 mm in every run. This is the fragility noted under "3 s
+  results (r01, r02)". The heights above are absolute, from every 10th frame of
+  the window; the score's own numbers are in `results/run_log.csv`.
+- **`fw` fountains are taller than `f`'s** at every flow, and some `fw3`
+  parcels reach the top of the domain.
+- **`fw1` varies within the window.** Its dense top is 87 mm in 2.4–2.7 s and
+  65 mm in 2.7–3.0 s, a 25 % change, right at the line the acceptance file says
+  to report. Whether that is drift or pulsing is not determined.
+- **`check_smoke.py` on `fw1`–`fw3`:** finish, timestep and inlet checks pass.
+  S6 fails (−4.4 / −5.7 / −8.0 W/A), as on every rig run: it reads the source
+  cell, which the 2026-11-05 pressure gate replaced; that gate reads +1.2 W/A.
+
+### How the comparison is made
+
+The 2026-11-15 session filmed 60 g of 0.8 mm steel balls in compressed air at
+the three readings (MS / IS / OS), three replicates each (04–06): the fountain
+through window S (iPhone, 240 fps, 26.0 s per clip) and the wall layer through
+window W (Pi camera, 100 ms pairs, 60–90 s). `src/post/piv_rig_expmatch.py` puts the
+model through the experiment's processing instead of its own:
+
+- **Window S.** The model's parcels over 2.4–3.0 s are rendered into the camera
+  of the matching `05` run (image size, px/mm, axis, lip row, cone mask), as
+  297–299 pairs at 4 ms. PIVlab then runs with the experiment's settings, and
+  `make_piv_maps.m` builds the same |time-mean velocity| window map. Scores are
+  C26's (CC, SSI, MSE) on the cells valid in both maps, against the mean of the
+  three replicates.
+- **Window W.** The experiment's wall ROI is placed on the model's cone wall by
+  its distance below the bed-surface line. The model's wall-layer parcels inside
+  it give the median over 1 mm cells of |time-mean velocity| in the wall plane,
+  the experiment's `median_meanvel`.
+
+The model contributes 0.6 s against the experiment's 26 s per clip, so its maps
+are noisier than the experiment's.
+
+### Wall layer
+
+Median of |time-mean velocity| in the wall plane [mm/s]; model over 2.4–3.0 s,
+experiment over 60–90 s per replicate.
+
+| | Low (MS) | Mid (IS) | High (OS) |
+|---|---|---|---|
+| Experiment, replicates 04 / 05 / 06 | 0.54 / 0.00 / 0.00 | 1.06 / 0.10 / 0.22 | 0.95 / 0.04 / 0.01 |
+| `a` | 9.31 | 9.30 | 9.63 |
+| `e` | 9.12 | 12.53 | 12.91 |
+| `s` | 3.33 | 5.10 | 7.03 |
+| `f` | 3.55 | 4.52 | 4.51 |
+| `w2` | | 7.27 | |
+| **`fw`** | **0.31** | **0.48** | **0.45** |
+
+`fw` is the only set inside the experiment's replicate range, at all three
+flows. Every other set is 3–13 mm/s.
+
+### Fountain maps
+
+Against the replicate mean, model window 2.4–3.0 s. Median speed is over the
+cells valid in both maps.
+
+| Flow | Run | CC | SSI | MSE [m²/s²] | Window median, model vs experiment [mm/s] |
+|---|---|---|---|---|---|
+| Low | `a1` | 0.82 | 0.68 | 0.0062 | 109 vs 39 |
+| Low | `f1` | 0.40 | 0.58 | 0.0168 | 161 vs 38 |
+| Low | **`fw1`** | 0.08 | 0.63 | 0.0109 | 139 vs 39 |
+| Mid | `a2` | 0.34 | 0.77 | 0.0049 | 117 vs 79 |
+| Mid | `s2` | −0.27 | 0.51 | 0.0135 | 24 vs 80 |
+| Mid | `f2` | 0.79 | 0.81 | 0.0032 | 128 vs 79 |
+| Mid | `e2` | −0.20 | 0.64 | 0.0112 | 48 vs 80 |
+| Mid | `w2` | 0.35 | 0.79 | 0.0037 | 88 vs 79 |
+| Mid | **`fw2`** | 0.60 | 0.84 | 0.0023 | 89 vs 80 |
+| High | `a3` | 0.40 | 0.84 | 0.0019 | 74 vs 57 |
+| High | `s3` | 0.44 | 0.76 | 0.0069 | 106 vs 57 |
+| High | `f3` | 0.54 | 0.83 | 0.0022 | 87 vs 57 |
+| High | `e3` | 0.54 | 0.75 | 0.0066 | 111 vs 56 |
+| High | **`fw3`** | 0.51 | 0.86 | 0.0014 | 59 vs 57 |
+
+`s1` and `e1` do not spout, so their maps overlap the experiment's on 1,248
+cells only (window coverage 13.7 %, against about 6,200 for the others). Their
+scores (CC −0.03 and 0.50, SSI 0.93 and 0.97) are not comparable and are left
+out of the table.
+
+### In what sense `fw` is the closest set
+
+| Measure | Low flow | Mid flow | High flow |
+|---|---|---|---|
+| Wall-layer velocity | `fw` | `fw` | `fw` |
+| Fountain median speed | none close; `a1` least far | `fw2` and `w2` | `fw3` |
+| Fountain MSE and SSI | `a1` | `fw2` | `fw3` |
+| Fountain CC | `a1` | `f2` | `f3`, `e3`, `fw3` within 0.03 |
+
+- **Wall layer.** Friction 0.3 alone slows it from 9 to about 4 mm/s. Adhesion
+  alone, on the baseline contacts, leaves 7 mm/s. Friction, adhesion and rolling
+  resistance together give 0.3–0.5 mm/s. That is consistent with the balls
+  rolling down the wall unless the rolling is resisted, but `w2` and `fw` differ
+  in ball friction and wall friction as well as rolling friction, so the runs do
+  not isolate it.
+- **Fountain at mid and high flow.** `fw2` and `fw3` have the lowest error, the
+  highest structural similarity and a median speed within 12 % and 3 % of the
+  experiment's, where `f2` and `f3` run 1.5–1.6× too fast. On the map's pattern
+  (CC) `f2` is ahead at mid flow and the sets are level at high flow.
+- **Fountain at low flow.** `fw1` is worse than `a1` on every fountain score and
+  3.5× too fast. No set gets the low-flow fountain speed right, so the wall
+  terms do not explain that mismatch.
+
+**Limits on "closest".** Only these sets were ranked, and each wall value was
+run once, so a nearby value could do better and the sensitivity to each term is
+unknown. The model window is 0.6 s, and `fw1` varied by 25 % inside it. The wall
+pull is a substitute force, not a liquid-bridge model. The agreement on the wall
+layer was the aim of adding the wall terms, so it is weaker evidence than the
+fountain maps, which were not targeted.
+
+**Next.** A sweep of the adhesion and the rolling friction around 5 ball weights
+and 0.1 (not designed or submitted), and a look at `fw1` over the whole 3 s.
+
+### Reproducing it
+
+From this worktree; `$M` is the main checkout, which holds the experiment's
+results and the venv. Raw output is pulled as in `cases/README.md` on `main`.
+
+```bash
+.venv/bin/python src/post/piv_rig_score.py cases/PIV_rig_3d/fw1/aws_out --stage run_fw1_3s   # each run likewise
+R=$M/experimental-results/2026-11-15/model_expmatch
+.venv/bin/python -m src.post.piv_rig_expmatch frames fw1 --exp-results $M/experimental-results/2026-11-15 \
+    --exp-raw ~/Downloads --out-frames $M/experimental-data.nosync/2026-11-15/model_frames --out-results $R
+.venv/bin/python -m src.post.piv_rig_expmatch wall fw1 --out-results $R
+matlab -batch "addpath('$M/src/post/matlab_shims'); addpath('$M/src/experiment/matlab'); run_piv_all([], 'Config', '$R/piv_config.csv', 'OutDir', '$R')"
+.venv/bin/python -m src.post.piv_rig_expmatch compare --exp-results $M/experimental-results/2026-11-15 --out-results $R
+```
+
+The maps (`<case>_S_mean.png`, `<case>_S_window_mean.csv`), `compare.csv`,
+`wall_model.csv` and `piv_summary.csv` are in `$R`, outside git. The numbers
+above are also in the two 2026-12-03 rows of `results/run_log.csv`. The absolute
+heights and the slow-parcel surface came from scratch scripts that are not in
+the repo.
 
 ## Carried over unchanged (not measured on the rig)
 
