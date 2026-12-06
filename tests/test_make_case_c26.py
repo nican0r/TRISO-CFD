@@ -18,7 +18,13 @@ from src.make_case_c26 import (
 )
 
 C26_TEMPLATE = REPO_ROOT / "cases" / "C26_3d" / "template_dem.mfx.j2"
-V3D_DEM_TEMPLATE = REPO_ROOT / "cases" / "V_3d" / "template_dem.mfx.j2"
+# Keywords verified for the earlier Case V DEM template, which the C26 template
+# was built from (one per line; the list's header says where it came from).
+VERIFIED_BASELINE = REPO_ROOT / "tests" / "data" / "verified_keywords_dem_baseline.txt"
+BASELINE_KEYWORDS = {
+    ln.strip() for ln in VERIFIED_BASELINE.read_text().splitlines()
+    if ln.strip() and not ln.startswith("#")
+}
 
 # Keywords introduced by the C26 template, each checked against the
 # installed MFiX 26.1.2 source on 2026-10-16 (CLAUDE.md rule 1; file/line
@@ -209,6 +215,23 @@ def test_epg_clip_override(p01, tmp_path):
     assert re.search(r"^\s*des_epg_clip\s*=\s*0\.3\s*$", out.read_text(), re.M)
     with pytest.raises(ValueError):
         build_C26_3d_params(_case("c01"), epg_clip=1.2)
+
+
+def test_drag_type_override(p01, tmp_path):
+    """TGS (C26 2.2.1) by default; the override writes only drag_type."""
+    out = tmp_path / "a.mfx"
+    render_case(C26_TEMPLATE, p01, out)
+    base = out.read_text()
+    assert p01["drag_type"] == "TGS"
+    assert re.search(r"^\s*drag_type\s*=\s*'TGS'\s*$", base, re.M)
+    p = build_C26_3d_params(_case("c01"), drag_type="GIDASPOW")
+    render_case(C26_TEMPLATE, p, out)
+    txt = out.read_text()
+    assert re.search(r"^\s*drag_type\s*=\s*'GIDASPOW'\s*$", txt, re.M)
+    diff = [(a, b) for a, b in zip(base.splitlines(), txt.splitlines()) if a != b]
+    assert len(diff) == 1 and "drag_type" in diff[0][0]
+    with pytest.raises(ValueError):
+        build_C26_3d_params(_case("c01"), drag_type="USER_DRAG")
 
 
 def test_interp_scheme_switch_writes_width(p01, tmp_path):
@@ -472,9 +495,9 @@ def test_deck_point_source_is_one_axis_cell_box(tmp_path, p01_odd):
 
 
 def test_deck_keywords_are_verified(tmp_path):
-    """CLAUDE.md rule 1: every keyword is either already in the verified
-    V_3d DEM template or in the 2026-10-16 C26 verified list."""
-    allowed = _keywords(V3D_DEM_TEMPLATE.read_text()) | C26_NEW_KEYWORDS
+    """CLAUDE.md rule 1: every keyword is either in the verified
+    DEM baseline list or in the 2026-10-16 C26 verified list."""
+    allowed = BASELINE_KEYWORDS | C26_NEW_KEYWORDS
     for cid in ("c01", "c04", "c07", "c09"):
         text, _ = _render(tmp_path, cid)
         unknown = _keywords(text) - allowed
@@ -570,7 +593,7 @@ def test_axis_on_face_deck(tmp_path, p01_face):
                         ("ps_z_b", p["z_min_m"]), ("ps_z_t", p["z_min_m"])):
         n = (v[key] - origin) / dx
         assert n == pytest.approx(round(n), abs=1e-6)       # on grid lines
-    allowed = _keywords(V3D_DEM_TEMPLATE.read_text()) | C26_NEW_KEYWORDS
+    allowed = BASELINE_KEYWORDS | C26_NEW_KEYWORDS
     assert not (_keywords(text) - allowed)
 
 

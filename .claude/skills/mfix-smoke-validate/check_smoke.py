@@ -136,9 +136,9 @@ def main():
     ap.add_argument('--p-top-csv', help='freeboard/top-of-bed pressure monitor CSV (default: *P_TOP*.csv)')
     # --- geometry / operating point (Case V defaults) ---
     ap.add_argument('--bc-v-g', type=float, default=30.0,
-                    help='MI superficial gas velocity [m/s]; Case V bc_v_g = 30 (PLAN.md §1.3, S1/S2 30 m/s jet)')
+                    help='MI superficial gas velocity [m/s]; the earlier Case V used bc_v_g = 30')
     ap.add_argument('--orifice-y', type=float, default=0.0,
-                    help='orifice plane height [m]; Case V stub ends at y = 0 (params/geometry.yaml spouted_bed_V_3d)')
+                    help='orifice plane height [m]; the earlier Case V stub ended at y = 0')
     ap.add_argument('--orifice-r', type=float, default=2.0e-3,
                     help='orifice radius R_i [m]; Case V D_i = 4 mm (S2; INL/CON-07-12569 cross-check)')
     ap.add_argument('--dx', type=float, default=1.0e-3,

@@ -6,6 +6,11 @@ description: |
 
 # MFiX spouted-bed recipe
 
+> The Case V code this recipe cites (`src/run_V_3d_day10.py`,
+> `build_spouted_bed_stl_implicit`, `cases/V_3d/`, the Day-10 notes) was removed
+> from the branches on 2026-12-06 and is at tag `archive/pre-cleanup`. The rules
+> stay here because the C26 model cites them and departs from some on purpose.
+
 Build a working MFiX spouted-bed deck on the **first** try.
 
 This skill encodes the recipe the project converged on after Day-10 R1/R2/R3 PIC

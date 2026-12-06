@@ -1,8 +1,6 @@
-# Gas conditions for Day 1 terminal-velocity sweep.
-# rho and mu are NOT stored here — they are computed by src/gasprops.py at run time
-# from Cantera (gri30.yaml).
-# source: implementation-steps/day-1.md ("air at 20 C", "Ar at 20 C",
-#         "Ar at 1400 C", "Ar/H2 50/50 mol at 1400 C") and PLAN.md section 1.3.
+# Gas conditions.  rho and mu are NOT stored here -- they are computed by
+# src/gasprops.py at run time from Cantera (gri30.yaml).  C26 uses ar_25C; the
+# other conditions are kept for the correlations and their unit tests.
 
 pressure_Pa: 101325  # 1 atm, source: assumed (lab conditions)
 
@@ -17,11 +15,8 @@ cases:
     label: "Air, 25 C"
     short: air
     T_K: 298.15
-    # Case V (ORNL/UTK) experimental gas: S2 reports humidified compressed
-    # air at 70-79 F (21-26 C) and ~740 mmHg. We model it as dry air at
-    # 298.15 K via Cantera; the humidity effect on gas properties is
-    # neglected and noted (S2 does not quantify it).
-    # source: S2 (Zhou et al. 2005, UTK mockup operating conditions).
+    # Dry air at 298.15 K via Cantera; humidity is neglected.
+    # source: assumed (lab conditions).
     composition:
       N2: 0.79
       O2: 0.21

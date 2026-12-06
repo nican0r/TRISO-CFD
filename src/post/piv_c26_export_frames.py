@@ -106,11 +106,14 @@ def view_record(view, step, wins, in_roi=None, box=None):
 
 
 def export_run(run, out, stride=1, max_frames=None, write_layout=True, params=None, pixel_m=None,
-               name_suffix=""):
+               name_suffix="", bed_surface_percentile=None):
     p = params or P.load_params()
     if pixel_m is not None:                      # camera resolution check (notes/c26_pivlab_rerun.md)
         p = copy.deepcopy(p)
         p["camera"]["pixel_m"] = float(pixel_m)
+    if bed_surface_percentile is not None:       # map-bottom rescore (notes/c26_conry2026_case.md)
+        p = copy.deepcopy(p)
+        p["spout_map"]["bed_surface_percentile"] = float(bed_surface_percentile)
     run = Path(run)
     name = (run.parent.name if run.name == "aws_out" else run.name) + name_suffix
     out_run = Path(out) / name
@@ -215,11 +218,14 @@ def main(argv=None):
     ap.add_argument("--shift-check", action="store_true", help="also write the known-shift pair")
     ap.add_argument("--pixel-m", type=float, default=None, help="camera pixel size [m] (default params camera.pixel_m)")
     ap.add_argument("--name-suffix", default="", help="appended to the export dir name, e.g. _px50")
+    ap.add_argument("--bed-surface-percentile", type=float, default=None,
+                    help="override params spout_map.bed_surface_percentile (rescore, e.g. with --name-suffix _p90)")
     a = ap.parse_args(argv)
     if a.shift_check:
         export_shift_check(a.out_dir)
     if a.run is not None:
-        export_run(a.run, a.out_dir, a.stride, a.max_frames, not a.no_layout, pixel_m=a.pixel_m, name_suffix=a.name_suffix)
+        export_run(a.run, a.out_dir, a.stride, a.max_frames, not a.no_layout, pixel_m=a.pixel_m, name_suffix=a.name_suffix,
+                   bed_surface_percentile=a.bed_surface_percentile)
     elif not a.shift_check:
         ap.error("give a run dir and/or --shift-check")
     return 0

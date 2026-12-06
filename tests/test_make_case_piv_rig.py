@@ -16,7 +16,7 @@ from src.correlations import rotameter_standard_flow
 from src.make_case import REPO_ROOT, _load_yaml, render_case
 from src.make_case_c26 import _volume_below, build_C26_3d_params, default_gridmap, load_sweep
 from src.make_stl_c26_fullface import build_cone_column_stl_fullface, inside_fullface_solid
-from tests.test_make_case_c26 import C26_NEW_KEYWORDS, V3D_DEM_TEMPLATE, _keywords
+from tests.test_make_case_c26 import BASELINE_KEYWORDS, C26_NEW_KEYWORDS, _keywords
 from tests.test_make_stl_c26_apex import _read
 
 TEMPLATE = REPO_ROOT / "cases" / "C26_3d" / "template_dem.mfx.j2"
@@ -471,7 +471,7 @@ RIG_NEW_KEYWORDS = {"leq_it"}
 def test_deck_keywords_are_the_verified_c26_set(tmp_path):
     """CLAUDE.md rule 1: the rig deck adds only RIG_NEW_KEYWORDS."""
     text, _ = _render(tmp_path)
-    allowed = _keywords(V3D_DEM_TEMPLATE.read_text()) | C26_NEW_KEYWORDS | RIG_NEW_KEYWORDS
+    allowed = BASELINE_KEYWORDS | C26_NEW_KEYWORDS | RIG_NEW_KEYWORDS
     assert not (_keywords(text) - allowed)
     c02 = next(c for c in load_sweep()["cases"] if c["id"] == "c02")
     out = tmp_path / "c26.mfx"

@@ -60,3 +60,9 @@ evidence behind them.
 
 The day-by-day task specs that drove the work (`day-1.md` … `case-c26.md`)
 and the working journal (`notes/`) are in git history before 2026-11-01.
+
+The pre-C26 code and cases that file 01 describes (2D fluidized bed, Case V)
+were removed on 2026-12-06; they are at tag `archive/pre-cleanup`, and the
+Case V/D Day 10–13 branch is at tag `archive/case-v-d-day10-13`. The
+extension of this model to the steel-ball rig experiment is on branch
+`piv-rig-model` (file 10 there).

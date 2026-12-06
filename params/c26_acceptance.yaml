@@ -1050,3 +1050,348 @@ fullface_3s_nointerp:
     26.1.2 without trouble)"
   decision: "report every case against the carried-over criteria with the
     confound stated; nothing further is launched without a user decision"
+
+drag_closure_smoke:
+  # Drag closure screen on the full-face bore (notes "Bore interpolation A/B
+  # at matched times; drag closure test", 2026-10-29: test design and
+  # criteria) plus a TGS comparator at the edge of TGS's fitted range.  User
+  # request 2026-11-01: "run the checks with the other drag models on a 0.5s
+  # smoke as well as a check using the current TGS model with the minimum gas
+  # fraction that it allows so we have something else to compare against.
+  # All of these should be queued on aws batch".  Written 2026-11-01 BEFORE
+  # the decks were rendered, dry-run or submitted.
+  base_deck: c02_fullface_bore_mom_nointerp_v232   # 3 s production bore deck:
+                                     # momentum PS 45.35 m/s, NONE
+                                     # interpolation, TGS, des_epg_clip 0.42
+  common_flags: "run_C26_3d --case c02 --stl-builder parametric_fullface
+    --ps-momentum --tstop 0.5 --vtk-dt-background 0.005"
+  arms:
+    gidaspow:
+      case: c02_fullface_bore_mom_nointerp_gidaspow_smoke05
+      flags: "--drag-type GIDASPOW"
+      tests: "annulus resistance alone: lDgA 0.39x TGS at the packed annulus
+        (EP_g 0.44, slip 0.25 m/s), 0.98x in the spout core
+        (notes/c26_drag_closure_table.py)"
+    bvk:
+      case: c02_fullface_bore_mom_nointerp_bvk_smoke05
+      flags: "--drag-type BVK"
+      tests: "annulus resistance and spout-core drag: 0.45x TGS in the
+        annulus, 1.49x in the spout core"
+    tgs_clip050:
+      case: c02_fullface_bore_mom_nointerp_tgs_clip050_smoke05
+      flags: "--epg-clip 0.50"
+      value_source: "0.50 = 1 - 0.5, the largest solids fraction in TGS's
+        fitted range (Tenneti, Garg & Subramaniam 2011, PR-DNS at phi =
+        0.1-0.5; range as cited in the notes 2026-10-29, not re-read from the
+        paper)"
+      tests: "TGS kept, evaluated no denser than its fitted range.  TGS lDgA
+        at 0.50 is 0.71x its value at 0.44 and 0.63x at 0.42, the floor most
+        packed cells sit on now.  The floor sets the whole EP_G field
+        (des/calc_epg_des.f:142), so gas continuity and momentum see 0.50
+        too, and packed parcels get extra support delta = 0.50 - eps_true
+        (~0.06-0.08 of the pressure gradient).  A comparator, not a
+        candidate production deck"
+      caveat: "EP_G_mid >= 0.50 by construction in this arm; annulus packing
+        is read from parcel counts instead (notes/c26_interp_matched_times.py
+        n_ring), not from EP_G"
+  no_floor_not_offered: "the floor cannot be removed on the current meshes:
+    parcel positions from the bore and closed-apex runs, deposited as NONE
+    deposits them (des/comp_mean_fields1.f), put ~10 cells per frame at
+    EP_S >= 1 (Error 1100) from t = 0.008 s on (check 2026-11-01)"
+  window_s: [0.30, 0.50]
+  comparators: "c02_fullface_bore_mom_nointerp_v232 at 0.30-0.50 s (the base
+    deck; PARTICLES and gas frames every 50 ms, so 5 frames in the window)
+    and the LINEAR_HAT bore smoke c02_fullface_bore_mom_v232_smoke05 (2 ms /
+    5 ms frames; the bore interpolation A/B found the same fountain and jet
+    at 0.30-0.50 s, 72 / 74 mm)"
+  baselines: "fountain p99 above the annulus 74 mm; spout gas share at 30 mm
+    0.72-0.87; axis gas v_y max 32 / 11 m/s at 9.4 / 24.1 mm; EP_G_mid 0.44
+    (notes 2026-10-29)"
+  dry_run:
+    # Local, 1 ms, docker 23.2 image, 4 ranks, the deck as submitted except
+    # tstop 1e-3 and a 0.5 ms gas VTK.  D1-D5 exactly as
+    # fullface_smoke.dry_run.
+    D1_D5: "as fullface_smoke.dry_run (exit 0 at 0.001 s, no errors; PS one
+      uncut cell I = K = 14, J = 5, volume dx^3; source walled in; 8,816
+      facets read, 0 ignored; seeded count within 1 % of 27,765)"
+    D6_deck_diff: "against the base deck, only run_name / run-named monitor
+      files, tstop, the background VTK interval, the PIV-frame window and the
+      arm's one keyword (drag_type, or des_epg_clip) differ; STL md5
+      59ddf7c1 and gridmap identical"
+    D7_clip_arm: "tgs_clip050 only: minimum EP_G in the 1 ms BACKGROUND
+      frame = 0.50"
+  quantities: "over 0.30-0.50 s: fountain p99 above the annulus
+    (notes/c26_interp_matched_times.py metrics, p95 annulus surface, as the
+    baseline); spout gas share at 20 and 30 mm, axis gas v_y at 9.4 and
+    24.1 mm, d20, EP_G_mid, S_mid (notes/c26_spout_cycle.py jet, cycle);
+    parcels above the surface and their p90 speed; launch v_y p90; the wall
+    layer reported, not scored (transient at 0.5 s)"
+  smoke_criteria:
+    # Per arm, against the baselines above.  Unchanged from the 2026-10-29
+    # design except S_settled, added here before any run.
+    H_health: "exit 0, 0.5 s reached, dt >= dt_min, no Error 1100; parcel
+      loss <= 0.1 %; no parcel centre below y = 0; lean <= 0.7 mm; up share
+      >= 0.95 (fullface_smoke definitions)"
+    S_settled: "fountain p99 means over 0.30-0.40 and 0.40-0.50 s within
+      10 mm of each other (baseline smoke 72.1 / 71.3 mm); otherwise the arm
+      is 'not settled' and its verdict is inconclusive whatever the window
+      mean (a closure can delay the startup; check 2026-11-01)"
+    supports: "fountain p99 <= 50 mm AND spout gas share at 30 mm <= 0.60,
+      with parcels above the surface >= 1500 (the spout loads up rather than
+      empties): the annulus cross-flow is drag-limited"
+    no_effect: "fountain p99 within 62-85 mm AND spout share at 30 mm within
+      0.10 of the baseline"
+    otherwise: "inconclusive; report the gas profile"
+    candidate_for_3s: "a closure arm with fountain p99 24-29 mm (C26 Fig. 3a,
+      one frame, +/- 5 mm) and EP_G_mid <= 0.47"
+  prediction_written_first: "gidaspow: the annulus takes more gas; fountain
+    p99 45-65 mm, spout share at 30 mm 0.55-0.70, EP_G_mid 0.45-0.50
+    (supports or inconclusive).  bvk: the annulus gain is partly offset by
+    1.5x drag on the spout parcels; a smaller fountain drop than gidaspow
+    (inconclusive).  tgs_clip050: a 29-37 % cut in packed-cell drag, confounded
+    by the field floor; no_effect or inconclusive (fountain 60-80 mm)"
+  decision: "the user's.  supports in a closure arm -> propose a 3 s c02 run
+    with that closure scored at 2.4-3.0 s through the PIVlab pipeline, as a
+    sensitivity result (C26 Table 1 / 2.2.1 is TGS; not a production
+    change).  no_effect in both closure arms -> close the annulus-drag
+    hypothesis for the fountain and report.  Nothing further is launched
+    without a user decision"
+
+drag_closure_smoke_completion:
+  # Remaining drag closures and a 1 s TGS 0.50-floor run, after the first
+  # screen (drag_closure_smoke: GIDASPOW 22.7 mm, BVK 23.8 mm, TGS 0.50
+  # floor 42.3 mm and still rising, NONE TGS base 75.9 mm; fountain p99 at
+  # 0.30-0.50 s; all three inconclusive by the rule, failing only parcels
+  # above the surface >= 1500; results/run_log.csv 2026-11-02).  User
+  # request 2026-11-02: "run the 1s TGS run as well as the 0.5s smokes for
+  # all other drag laws for completeness, even if there is minimal expected
+  # change with them".  Written 2026-11-02 BEFORE the decks were rendered,
+  # dry-run or submitted.
+  base_deck: c02_fullface_bore_mom_nointerp_v232
+  closure_scope: "every 23.2 DRAG_TYPE that differs from the closures
+    already run and applies to spherical CGDEM parcels with no extra inputs:
+    WEN_YU, KOCH_HILL, SYAM_OBRIEN, TPKKV, DIFELICE.  All five use the real
+    particle diameter under CGDEM (des/drag_gp_des.f:111, DPM =
+    2 DES_CGP_RPR; TPKKV also DPA = DPM)"
+  not_run:
+    PCF_variants: "GIDASPOW_PCF, GIDASPOW_BLEND_PCF, WEN_YU_PCF,
+      KOCH_HILL_PCF: 'TFM only' (init_namelist.f DRAG_TYPE notes); in the
+      DES path one solids phase gives DPA = DPM, Y_i = 1, F_cor = 1
+      (drag_gp_des.f:160-229), i.e. the base closure exactly"
+    GIDASPOW_BLEND: "Lathouwers & Bellan blend of Ergun and Wen-Yu,
+      weight atan(262.5 (EP_g - 0.8)) / pi + 0.5: 0.3 % Wen-Yu at EP_g
+      0.44, 99 % at 0.95, so GIDASPOW within 1 % at the annulus and spout
+      states"
+    DIFELICE_GANSER: "non-spherical variant of DIFELICE; needs
+      SPHERICITY_DG and REF_LENGTH_DG; for spheres only the single-particle
+      C_d form differs from DIFELICE"
+    HYS: "not in the 23.2 DES drag dispatch (drag_gp_des.f: CASE DEFAULT
+      -> 'Unknown DRAG_TYPE'); also needs LAM_HYS"
+    GAO_SARKAR_RADL: "filtered (sub-grid cluster) drag models for coarse
+      grids of fine, clustering suspensions (Geldart A risers and
+      fluidized beds); the C26 bed is resolved CFD-DEM of 400 um, 6000
+      kg/m3 particles, outside their basis"
+    SQP_variants: "SuperDEM non-spherical parcels only"
+  syam_obrien_constants: "DRAG_C1 0.8, DRAG_D1 2.65 left at the 23.2
+    defaults (init_namelist.f:411, 419); MFiX calibrates them to a measured
+    U_mf, which C26 does not report (only that 10 slpm is near minimum
+    spouting), so this arm is uncalibrated Syam-O'Brien"
+  annulus_drag_ratio: "lDgA / TGS at EP_g 0.44, slip 0.25 m/s (spout core
+    EP_g 0.95, 15 m/s), notes/c26_drag_closure_table.py states, TPKKV and
+    DIFELICE ported from drag_gs.f 23.2 l.1439-1507, 2128-2183:
+    WEN_YU 0.41 (0.98), KOCH_HILL 0.45 (1.44; fountain state 0.70),
+    SYAM_OBRIEN 0.23 (1.34), TPKKV 0.51 (1.13), DIFELICE 0.31 (0.97);
+    run already: GIDASPOW 0.39 (0.98), BVK 0.45 (1.49), TGS at the 0.50
+    floor 0.71, TGS at the 0.42 floor 1.13"
+  arms:
+    wenyu:
+      case: c02_fullface_bore_mom_nointerp_wenyu_smoke05
+      flags: "--drag-type WEN_YU"
+    kochhill:
+      case: c02_fullface_bore_mom_nointerp_kochhill_smoke05
+      flags: "--drag-type KOCH_HILL"
+    syamobrien:
+      case: c02_fullface_bore_mom_nointerp_syamobrien_smoke05
+      flags: "--drag-type SYAM_OBRIEN"
+    tpkkv:
+      case: c02_fullface_bore_mom_nointerp_tpkkv_smoke05
+      flags: "--drag-type TPKKV"
+    difelice:
+      case: c02_fullface_bore_mom_nointerp_difelice_smoke05
+      flags: "--drag-type DIFELICE"
+  smoke_common_flags: "run_C26_3d --case c02 --stl-builder
+    parametric_fullface --ps-momentum --tstop 0.5 --vtk-dt-background 0.005"
+  smoke_criteria: "drag_closure_smoke.smoke_criteria unchanged (H_health,
+    S_settled, supports, no_effect, otherwise, candidate_for_3s), same
+    window 0.30-0.50 s, same baselines and scripts, so the eight closure /
+    floor states compare like for like.  The parcels-above-surface >= 1500
+    clause is kept as written although the first screen showed the TGS
+    baseline's own count is ~1300; spout-core parcel count and speed (r <
+    2.1 mm, 8 mm < y < surface) are reported next to it, not scored"
+  dose_response: "reported, not scored: fountain p99, spout gas share at
+    30 mm and annulus superficial gas at 20 mm against the annulus drag
+    ratio, all eight states"
+  prediction_written_first: "wenyu: as GIDASPOW, fountain p99 19-27 mm,
+    share 30 mm 0.15-0.30.  kochhill: as BVK, 19-27 mm; its 0.70 fountain
+    drag at most a few mm lower.  tpkkv: slightly more annulus drag than
+    BVK, 22-35 mm.  difelice: 15-25 mm.  syamobrien: 12-23 mm, share 30 mm
+    <= 0.25; if instead >= 20 mm with the same share as GIDASPOW, the
+    fountain has saturated below annulus drag ~0.45x TGS"
+  run_1s:
+    case: c02_fullface_bore_mom_nointerp_tgs_clip050_1s
+    flags: "run_C26_3d --case c02 --stl-builder parametric_fullface
+      --ps-momentum --tstop 1.0 --vtk-dt-background 0.005 --epg-clip 0.50"
+    frames: "gas every 5 ms over 0-1 s; PARTICLES every 50 ms; PIV
+      particle frames every 2 ms over 0.4-1.0 s (piv_n_frames 300 ending
+      at tstop, make_case_c26.py:529-532)"
+    question: "where the TGS 0.50-floor fountain settles: at 0.30-0.50 s it
+      overshot to 53 mm at 0.26 s, dipped to 36 mm at 0.33 s and climbed at
+      64 +/- 10 mm/s to 47 mm at 0.50 s (20 ms means)"
+    criteria:
+      H_health: "drag_closure_smoke H_health with 1.0 s reached"
+      S_settled_1s: "fountain p99 means over 0.50-0.75 and 0.75-1.00 s
+        within 10 mm and a linear slope over 0.50-1.00 s within +/- 20 mm/s;
+        otherwise 'not settled at 1 s' and the readout is a lower bound"
+      readout_window_s: [0.75, 1.00]
+      matches_C26_model: "fountain p99 27-47 mm (C26 Fig. 3b at 12 slpm,
+        single frames 32 / 42 mm, +/- 5 mm)"
+      returns_to_baseline: "fountain p99 >= 62 mm (drag_closure_smoke
+        no_effect band) and spout share at 30 mm >= 0.50"
+      intermediate: "47-62 mm"
+      below_C26_model: "< 27 mm"
+      reproducibility: "reported, not gated: 0-0.5 s fountain p99 against
+        the 0.5 s smoke at matched 50 ms frames (same deck but tstop and
+        the PIV window; 4-rank MPI results need not be bit-identical)"
+    prediction_written_first: "uncertain between an oscillation about
+      40-50 mm and a climb back toward the 76 mm baseline; best guess
+      settled at 40-55 mm (matches_C26_model or intermediate), spout share
+      at 30 mm 0.25-0.45"
+    cost: "about 6.5 h on AWS (3.22 h for the 0.5 s smoke), 4 vCPU"
+  dry_run: "drag_closure_smoke.dry_run D1-D6 for every deck (D6: the arm's
+    one keyword, plus tstop / PIV window for the 1 s deck); D7 (EP_G min
+    0.50) for the 1 s deck; closure in effect: the 1 ms gas field differs
+    from the TGS-reference dry run (scratch tgs_ref), as for GIDASPOW / BVK"
+  decision: "the user's; nothing beyond these six jobs is launched"
+
+drag_3s_bvk:
+  # 3 s c01-c03 runs with BVK drag, plus one c02 run with TGS at the 0.50
+  # floor.  User request 2026-11-02, after the drag screens
+  # (drag_closure_smoke, drag_closure_smoke_completion; results/run_log.csv
+  # 2026-11-02) and choosing to match the experiment: "queue up the c01-c03
+  # runs on AWS batch using BVK and one with the TGS .5 gas fraction".  Read
+  # as three BVK runs (c01, c02, c03) and one TGS 0.50 run at 12 slpm (c02,
+  # the flow with the 1 s run).  Written 2026-11-02 BEFORE the decks were
+  # rendered, dry-run or submitted.
+  goal: "match C26's experiment (Fig. 3a fountain, Fig. 4a map, Fig. 6d
+    wall) with BVK, a particle-resolved closure like C26's TGS whose
+    annulus drag is 0.45 x TGS (notes/c26_drag_closure_table.py states).
+    The TGS 0.50 run is the C26-model comparator (1 s: fountain 43.2 mm,
+    inside C26 Fig. 3b 32 / 42 mm)"
+  cases:
+    bvk: [c01, c02, c03]             # run dirs c0X_fullface_bore_mom_nointerp_bvk_v232
+                                     # (run_C26_3d --case c0X --stl-builder
+                                     # parametric_fullface --ps-momentum
+                                     # --drag-type BVK)
+    tgs_clip050: [c02]               # run dir c02_fullface_bore_mom_nointerp_tgs_clip050_v232
+                                     # (... --epg-clip 0.50)
+  change: "against the production decks c0X_fullface_bore_mom_nointerp_v232
+    (TGS, des_epg_clip 0.42, NONE interpolation, full-face bore, momentum
+    PS, 3 s, gas VTK 50 ms, PIV frames 2.4-3.0 s): only run_name /
+    run-named monitor files and drag_type 'BVK' (or des_epg_clip 0.50)
+    differ; STL md5 59ddf7c1 and gridmap identical"
+  reference_runs: "the production runs at the same flow
+    (fullface_3s_nointerp; results/run_log.csv 2026-10-29), one change
+    each: PIVlab CC / SSI / MSE c01 0.509 / 0.691 / 0.0140, c02 0.829 /
+    0.732 / 0.0075, c03 (p90 map bottom) 0.730 / 0.643 / 0.0175; map mean
+    1.40 / 1.29 / 1.35 x C26 model; wall visible 3.50e-3 / 3.23e-3 /
+    5.38e-3 m/s; fountain p99 30 / 72 / 94 mm (notes 'Fountain height:
+    like-for-like')"
+  window_s: [2.4, 3.0]
+  scoring:
+    maps: "fullface_3s.scoring.maps unchanged (PIVlab pipeline headline,
+      native and CLAHE-off reported); c03 with the p90 map bottom, as its
+      production run (user decision 2026-10-29)"
+    wall: "fullface_3s.scoring.wall unchanged (visible parcels in the ~4 mm
+      wall box at 0.64 of the bed height)"
+    fountain: "fountain p99 above the annulus surface
+      (notes/c26_interp_matched_times.py metrics, as the drag screens) on
+      PIV frames every 10 ms (2 ms frames, stride 5), mean over the window"
+    also_report: "spout gas share at 10 / 20 / 30 mm, d20, EP_G_mid,
+      annulus superficial gas at 20 mm, parcel annulus solids fraction
+      (scratch drag_gas_score.py definitions, on the 50 ms gas frames);
+      launch v_y p90; spout-core parcels; parcel reach above the panel;
+      breathing over 0.5-3.0 s; spout lean and up share; parcel inventory"
+  experiment_targets:                # C26; single frames for the fountain
+    fountain_fig3a_mm: {c01: [13, 14], c02: [24, 29], c03: [36, 47]}
+    wall_fig6d_m_s: {c01: 0.933e-3, c02: 1.83e-3, c03: 2.55e-3}
+    c26_model_wall_fig6d_m_s: {c01: 3.31e-3, c02: 5.05e-3, c03: 6.95e-3}
+  criteria:
+    H_health: "fullface_3s_sweep.criteria.H_health unchanged (exit 0, 3.0 s,
+      dt >= dt_min, no Error 1100 / PS_VOLUME, parcel loss <= 0.5 % split
+      into outlet and wall-node losses, bore entry reported)"
+    S_settled: "fountain p99 means over 2.4-2.7 and 2.7-3.0 s within 10 mm"
+    SP_spouts: "the bed spouts: fountain p99 >= 5 mm and d20 < 0.9.
+      Otherwise 'no spout' (as DIFELICE / SYAM_OBRIEN at 12 slpm); the
+      experiment spouts at all three flows, so 'no spout' at any flow
+      counts against the closure"
+    E_fountain_experiment: "fountain p99 inside Fig. 3a +/- 5 mm: c01 8-19,
+      c02 19-34, c03 31-52 mm"
+    M_map_match: "floors unchanged (fullface_3s, fullface_3s_sweep): c01
+      0.390 / 0.609 / 0.0068, c02 0.817 / 0.740 / 0.0042, c03 0.829 /
+      0.741 / 0.0049 (CC, SSI >=; MSE <=), PIVlab headline; the map is
+      scored against Fig. 4a, the experiment"
+    W_wall: "resolved: <= 2 x C26 model (c01 6.6e-3, c02 1.01e-2, c03
+      1.39e-2 m/s), unchanged; reported: ratio to the experiment and
+      whether it is closer to the experiment than the production run"
+    L_lean: "<= 0.7 mm"
+    verdict: "matches_experiment: H, S, SP, E, M and W resolved all pass.
+      fountain_only: H, S, SP, E pass, M fails.  no_spout: SP fails.
+      Otherwise report which criteria fail.  tgs_clip050 c02 is also scored
+      against matches_C26_model (fountain p99 27-47 mm,
+      drag_closure_smoke_completion.run_1s)"
+  prediction_written_first: "c02 BVK: fountain 18-32 mm (smoke 23.8 at
+    0.30-0.50 s) -> E pass likely; map slower than production (map mean
+    0.95-1.15 x C26 model), MSE better, M uncertain (SSI); wall 1.5-3.5e-3
+    m/s.  c01 BVK: the main risk.  BVK roughly doubles the annulus
+    fluidization velocity (0.336 -> 0.656 m/s proxy) and closures at 0.80
+    m/s did not spout at 12 slpm; 10 slpm is 0.83 x that flow.  Even odds of
+    no spout; if it spouts, fountain 3-15 mm, intermittent (d20 > 0.3).
+    c03 BVK: fountain 30-50 mm, E likely; map mean below production's 1.35
+    x.  c02 TGS 0.50: fountain 35-50 mm (1 s: 43.2), matches_C26_model, E
+    fails (above 34 mm); map between production and BVK.  H passes for all
+    (loss 0.0-0.2 %); lean <= 0.3 mm"
+  cost: "about 23-25 h each on AWS (production 3 s runs 23.2-24.8 h), 4
+    vCPU each, 16 of the 64 vCPU limit; all start together"
+  dry_run: "drag_closure_smoke.dry_run D1-D6 for every deck (1 ms, local
+    docker 23.2 image, 4 ranks; D6 against the production deck at the same
+    flow); D7 (EP_G min 0.50) for the TGS 0.50 deck; closure in effect:
+    the 1 ms gas field differs from a production-deck dry run at the same
+    flow by more than the same-physics noise floor"
+  decision: "the user's; nothing beyond these four jobs is launched"
+  addendum_tgs_flows:
+    # User request 2026-11-02 ~20:40 EST, after the four jobs above were
+    # submitted: "add the other TGS at different flow jobs".  Written BEFORE
+    # these two decks were rendered, dry-run or submitted.
+    cases: [c01, c03]                # run dirs c0X_fullface_bore_mom_nointerp_tgs_clip050_v232
+                                     # (run_C26_3d --case c0X --stl-builder
+                                     # parametric_fullface --ps-momentum
+                                     # --epg-clip 0.50)
+    change: "against c0X_fullface_bore_mom_nointerp_v232: only run_name /
+      run-named monitor files and des_epg_clip 0.50 differ; STL md5
+      59ddf7c1 and gridmap identical"
+    criteria: "drag_3s_bvk.criteria unchanged (H, S, SP, E, M, W, L and the
+      verdict), plus matches_C26_model at each flow: fountain p99 inside
+      C26 Fig. 3b +/- 5 mm, c01 28-39 mm (33 / 34), c03 35-54 mm (40 /
+      49); c02 keeps 27-47 mm"
+    prediction_written_first: "the 0.50 floor took the c02 fountain from
+      ~72-76 to 43 mm (x ~0.6); the same factor on the production
+      fountains (30 / 94 mm) gives c01 15-25 mm, c03 45-65 mm.  c01: spouts
+      (annulus drag 0.71 x TGS at 0.42, above BVK's 0.45 x); E a coin flip
+      (band 8-19), matches_C26_model unlikely (28-39).  c03: E a coin flip
+      (31-52), matches_C26_model likely (35-54).  Maps slower than
+      production, faster than BVK at the same flow; H passes, lean <= 0.3
+      mm"
+    cost: "about 23-25 h each, 4 vCPU each; 24 of the 64 vCPU limit with
+      the four jobs above"
+    dry_run: "as drag_3s_bvk.dry_run, D7 (EP_G min 0.50) for both"
+    decision: "the user's; nothing beyond these two jobs is launched"

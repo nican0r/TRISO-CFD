@@ -14,6 +14,35 @@ Coating uniformity depends on how evenly particles cycle through the
 spout and fountain. This project models that particle motion; it has no
 chemistry and no heat transfer.
 
+## Two stages, two branches
+
+The project was built in two stages, and each has its own branch.
+
+| Branch | Stage | Contents |
+|---|---|---|
+| `main` | 1. Replicate C26 | A rebuild of C26's own model (argon, YSZ surrogate particles, C26's parameters), scored against C26's published PIV maps. It also holds the sweeps run around that model with C26's parameters: coating stage and bed charge. |
+| `piv-rig-model` (this one) | 2. Extend to the rig experiment | The same model moved to the project's own benchtop rig: stainless-steel balls spouted with compressed air, compared with PIV measured on that rig. It is built on top of `main` and adds the rig geometry and cases, the experiment-side PIV pipeline and its results, and `implementation-steps/10-piv-rig-model.md`. |
+
+This branch is `main` plus stage 2. The sections below describe stage 1,
+which stage 2 is built on. Stage 2 is described in
+[implementation-steps/10-piv-rig-model.md](implementation-steps/10-piv-rig-model.md).
+What this branch adds to `main`:
+
+| Path | Contents |
+|---|---|
+| `params/sweep_piv_rig.yaml`, `params/piv_rig_*.yaml`, the `piv_rig` blocks of the other params files | the rig's measured geometry, steel-ball feedstock, compressed-air cases and comparison criteria |
+| `data/piv_rig/` | measurement sheets of the rig and its particles |
+| `cases/PIV_rig_3d/` | rig decks and manifests, built by `src/run_C26_3d.py --rig piv_rig` |
+| `src/post/piv_rig_*.py` | scoring of the rig runs and their comparison with the experiment |
+| `src/experiment/`, `params/piv_experiment*.yaml`, `params/piv_sessions/` | the experiment-side PIV pipeline: session files, masks and the PIVlab batch |
+| `experimental-results/` | PIV maps, window CSVs and summaries from the rig sessions |
+
+Work from before C26 (correlations, a 2D fluidized bed, and the ORNL/UTK
+"Case V" spouted bed that was never validated) is summarized in
+[file 01](implementation-steps/01-background-and-history.md). Its code,
+cases and plan were removed from the branches on 2026-12-06 and are kept
+under the tags `archive/pre-cleanup` and `archive/case-v-d-day10-13`.
+
 ## What is simulated
 
 The benchmark is C26: Conry, Dal Forno Chuahy, Oyedeji, Finney, Heldt &
@@ -125,4 +154,4 @@ contributors and agents are in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 - Marshall et al. (2017): TRISO layer thicknesses and densities used for
   c04–c07.
 - MFiX: https://mfix.netl.doe.gov/. Earlier project references (Case V,
-  ORNL/UTK mockup) are in [PLAN.md](PLAN.md).
+  ORNL/UTK mockup) are in `PLAN.md` at tag `archive/pre-cleanup`.

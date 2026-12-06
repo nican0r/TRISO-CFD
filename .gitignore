@@ -73,3 +73,7 @@ results/*
 !results/*_fullface_nointerp_v232*
 !results/c26_pivlab_rerun*.csv
 !results/fig_c26_pivlab_*.png
+
+# Raw PIV recordings from the rig experiment (local only, CLAUDE.md 7). The experiment
+# pipeline and its results are on branch piv-rig-model.
+experimental-data.nosync

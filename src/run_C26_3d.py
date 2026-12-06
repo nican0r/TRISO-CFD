@@ -63,19 +63,19 @@ from pathlib import Path
 
 from src.make_case import REPO_ROOT, render_case
 from src.make_case_c26 import (
-    MFIX_VERSIONS, RIGS, STL_BUILDERS, build_C26_3d_params, default_gridmap, load_sweep,
-    write_gridmap,
+    DRAG_TYPES, MFIX_VERSIONS, RIGS, STL_BUILDERS, build_C26_3d_params, default_gridmap,
+    load_sweep, write_gridmap,
 )
 from src.make_stl import build_cone_column_stl_implicit
 from src.make_stl_c26_apex import build_cone_column_stl_apex
 from src.make_stl_c26_fullface import build_cone_column_stl_fullface
-from src.run_V_3d_day10 import _parse_nodes, write_runner
+from src.mfix_runner import _parse_nodes, write_runner
 from src.aws.config import C26_MEMORY_MB, PROJECT
 from src.aws.submit import manifest_mfix_version
 
 TEMPLATE = REPO_ROOT / "cases" / "C26_3d" / "template_dem.mfx.j2"
 
-# The release behind the laptop's mamba env (src/run_V_3d_day10.py
+# The release behind the laptop's mamba env (src/mfix_runner.py
 # MFIX_SOLVER_*); any other release runs from its Docker image.
 LOCAL_MFIX_VERSION = "26.1.2"
 
@@ -123,7 +123,7 @@ def _md5(path: Path) -> str:
 
 def restart_files(src_dir: Path, run_name: str) -> list[Path]:
     """Files a RESTART_1 run needs from a finished run dir, as in
-    src/run_V_3d_day10.py: open_files.f opens the .RES and every .SPx with
+    the earlier Case V driver: open_files.f opens the .RES and every .SPx with
     STATUS='OLD'; the frame index and .pvd files keep frame numbering going, and
     the monitor CSVs keep their series continuous."""
     stem = run_name.upper()
@@ -301,6 +301,9 @@ def main() -> None:
                         "DES_INTERP_WIDTH (geometry.yaml des_interp_width_cells * dx); "
                         "NONE is MFiX's default (no interpolation: des_interp_on and "
                         "des_interp_mean_fields are then written .False.)")
+    p.add_argument("--drag-type", choices=DRAG_TYPES, default=None,
+                   help="DRAG_TYPE override for closure sensitivity screens "
+                        "(default geometry.yaml drag_type = TGS, C26 2.2.1)")
     p.add_argument("--vtk-dt-background", type=float, default=None, metavar="DT",
                    help="cell-field VTK interval [s] (default numerics.yaml vtk_dt_background_s)")
     p.add_argument("--axis-on-face", action="store_true",
@@ -391,6 +394,7 @@ def main() -> None:
             ps_point=True if args.ps_point else None,
             epg_clip=args.epg_clip,
             interp_scheme=args.interp_scheme,
+            drag_type=args.drag_type,
             axis_on_face=axis_on_face,
             vtk_dt_background_s=args.vtk_dt_background,
             stl_builder=args.stl_builder,
