@@ -1,0 +1,17 @@
+run,px_per_mm,axis_a,axis_b,roll_deg,bed_surface_row,window_top_row,R_c_mm,H_mm,grid_nrow,grid_ncol,lip_row,bed_surface_mm,camera_run,clip
+a1_S,11.747,0.000000,535.84,0.00,1148.1,602.9,25.50,46.41,91,100,943,32.54,MS05_S,/Users/nelsonpereira/Documents/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/a1/aws_out
+a2_S,11.806,0.000000,528.11,0.00,1131.5,583.6,25.50,46.41,91,100,922,32.25,IS05_S,/Users/nelsonpereira/Documents/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/a2/aws_out
+a3_S,11.800,0.000000,528.33,0.00,1137.2,589.6,25.50,46.41,91,100,924,31.93,OS05_S,/Users/nelsonpereira/Documents/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/a3/aws_out
+e1_S,11.747,0.000000,535.84,0.00,1144.8,599.6,25.50,46.41,91,100,943,32.82,MS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/e1/aws_out
+e2_S,11.806,0.000000,528.11,0.00,1124.3,576.4,25.50,46.41,91,100,922,32.86,IS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/e2/aws_out
+e3_S,11.800,0.000000,528.33,0.00,1128.4,580.8,25.50,46.41,91,100,924,32.67,OS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/e3/aws_out
+f1_S,11.747,0.000000,535.84,0.00,1150.0,604.8,25.50,46.41,91,100,943,32.38,MS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/f1/aws_out
+f2_S,11.806,0.000000,528.11,0.00,1130.9,583.0,25.50,46.41,91,100,922,32.30,IS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/f2/aws_out
+f3_S,11.800,0.000000,528.33,0.00,1133.1,585.5,25.50,46.41,91,100,924,32.28,OS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/f3/aws_out
+fw1_S,11.747,0.000000,535.84,0.00,1141.0,595.8,25.50,46.41,91,100,943,33.15,MS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/fw1/aws_out
+fw2_S,11.806,0.000000,528.11,0.00,1121.5,573.6,25.50,46.41,91,100,922,33.10,IS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/fw2/aws_out
+fw3_S,11.800,0.000000,528.33,0.00,1124.3,576.7,25.50,46.41,91,100,924,33.02,OS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/fw3/aws_out
+s1_S,11.747,0.000000,535.84,0.00,1147.0,601.8,25.50,46.41,91,100,943,32.64,MS05_S,/Users/nelsonpereira/Documents/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/s1/aws_out
+s2_S,11.806,0.000000,528.11,0.00,1124.0,576.1,25.50,46.41,91,100,922,32.89,IS05_S,/Users/nelsonpereira/Documents/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/s2/aws_out
+s3_S,11.800,0.000000,528.33,0.00,1127.0,579.4,25.50,46.41,91,100,924,32.80,OS05_S,/Users/nelsonpereira/Documents/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/s3/aws_out
+w2_S,11.806,0.000000,528.11,0.00,1131.1,583.2,25.50,46.41,91,100,922,32.29,IS05_S,/Users/nelsonpereira/GitHub/Personal_Projects/Nuclear/TRISO-CFD/.claude/worktrees/piv-rig/cases/PIV_rig_3d/w2/aws_out

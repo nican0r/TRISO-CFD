@@ -77,3 +77,14 @@ results/*
 # Raw PIV recordings from the rig experiment (local only, CLAUDE.md 7). The experiment
 # pipeline and its results are on branch piv-rig-model.
 experimental-data.nosync
+
+# Experiment PIV results (src/experiment): keep the vector files and archives local (CLAUDE.md 7);
+# maps, window CSVs, overlays and summaries are small and can be committed.
+experimental-results/**/*.mat
+experimental-results/**/archive/
+experimental-results/**/v1_rim_masked/
+
+# Local replay byproducts
+cases/**/.t_start
+cases/**/.t_end
+cases/**/docker.err

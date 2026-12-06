@@ -562,8 +562,8 @@ The wall box should be the same 4 mm at the same height on your images.
 
 ## First comparison with the rig's PIV (2026-11-09)
 
-Your PIVlab output sits in `experimental-results/` at the main checkout's root
-(not in git): nine spout videos `MS/IS/OS 01–03 _S` (13.08 px/mm, ~4 ms pairs,
+Your PIVlab output sits in `experimental-results/` on this branch (maps, window
+CSVs and summaries are in git; the `.mat` vector files stay local): nine spout videos `MS/IS/OS 01–03 _S` (13.08 px/mm, ~4 ms pairs,
 1230–2020 pairs over ~10 s, windows 128/64/48/32 px, 1.83 mm grid, a 52.4 ×
 104.6 mm field) and nine wall videos `_W` (36.4 px/mm, a 17 × 19 mm box on the
 glass at mid-bed, 119–479 pairs at 0.025–0.1 s). Each `.mat` holds the per-pair
@@ -1096,17 +1096,19 @@ and 0.1 (not designed or submitted), and a look at `fw1` over the whole 3 s.
 
 ### Reproducing it
 
-From this worktree; `$M` is the main checkout, which holds the experiment's
-results and the venv. Raw output is pulled as in `cases/README.md` on `main`.
+From this worktree; `$M` is the main checkout, which holds the raw recordings
+(`experimental-data.nosync/`) and the venv. The experiment pipeline
+(`src/experiment/`) and its results (`experimental-results/`) are on this branch
+since 2026-12-06. Raw output is pulled as in `cases/README.md` on `main`.
 
 ```bash
 .venv/bin/python src/post/piv_rig_score.py cases/PIV_rig_3d/fw1/aws_out --stage run_fw1_3s   # each run likewise
-R=$M/experimental-results/2026-11-15/model_expmatch
-.venv/bin/python -m src.post.piv_rig_expmatch frames fw1 --exp-results $M/experimental-results/2026-11-15 \
+R=experimental-results/2026-11-15/model_expmatch
+.venv/bin/python -m src.post.piv_rig_expmatch frames fw1 --exp-results experimental-results/2026-11-15 \
     --exp-raw ~/Downloads --out-frames $M/experimental-data.nosync/2026-11-15/model_frames --out-results $R
 .venv/bin/python -m src.post.piv_rig_expmatch wall fw1 --out-results $R
-matlab -batch "addpath('$M/src/post/matlab_shims'); addpath('$M/src/experiment/matlab'); run_piv_all([], 'Config', '$R/piv_config.csv', 'OutDir', '$R')"
-.venv/bin/python -m src.post.piv_rig_expmatch compare --exp-results $M/experimental-results/2026-11-15 --out-results $R
+matlab -batch "addpath('$PWD/src/post/matlab_shims'); addpath('$PWD/src/experiment/matlab'); run_piv_all([], 'Config', '$R/piv_config.csv', 'OutDir', '$R')"
+.venv/bin/python -m src.post.piv_rig_expmatch compare --exp-results experimental-results/2026-11-15 --out-results $R
 ```
 
 The maps (`<case>_S_mean.png`, `<case>_S_window_mean.csv`), `compare.csv`,

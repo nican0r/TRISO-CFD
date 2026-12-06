@@ -1,0 +1,66 @@
+# Settings for the 2026-11-15 session (params/piv_sessions/2026-11-15.yaml): a copy of
+# params/piv_experiment.yaml with the changes marked "2026-11-15". Use with
+#   piv_session.py params/piv_sessions/2026-11-15.yaml --settings params/piv_experiment_2026-11-15.yaml
+# Why: the paper diffuser also lit the background beside the cone, so the cone silhouette has no dark
+# background (spout_window.dark) and cone_axis's edge search found paper folds and the bed instead
+# (rolls of +3 to +22 deg against walls vertical to ~0.3 deg). The axis comes from the column tube.
+# Experiment-side PIV pipeline settings: src/experiment/piv_session.py (frames, axis, bed surface,
+# cone masks) and the config it writes for src/experiment/matlab/run_piv_all.m.
+# Lengths are in mm and converted with each run's px_per_mm, so they hold when the camera is moved
+# or zoomed. The PIV settings themselves (windows, validation) are in run_piv_all.m.
+
+background:                     # piv_prep.py background, when bg_<run>.png is missing
+  median_frames: 10             # [-] frames in the median.  source: 2026-11-05 processing
+  # skip_start_s / skip_end_s come from each run (session file)
+
+subtract:                       # piv_prep.py subtract
+  balls: both                   # dark and bright balls kept (|frame - background|).
+                                # source: 2026-11-05 processing
+
+spout_window:                   # column axis, bed surface and comparison window (window S)
+  motion_t0_s: 7.0              # [s] start of the motion/texture average (clip time).  2026-11-15:
+                                #   after the slate card and exposure settling (<= 6.25 s in every clip)
+  motion_s: 2.0                 # [s] its length (480 frames).  source: assumed; the surface
+                                #   rows were stable to a few px between runs (2026-11-09)
+  motion_frac: 0.25             # [-] bed = motion below this fraction of the fountain's level.
+                                #   source: assumed (fountain ~40, packed bed ~2, 2026-11-09 IS02)
+  tex_frac: 0.5                 # [-] packed bed shows ball texture above this fraction of the
+                                #   fountain's; static glare does not.  source: assumed (same check)
+  run_mm: 2.0                   # [mm] the motion must stay low this far down (25 px at 12.9 px/mm)
+  side_mm: 1.9                  # [mm] side contact = surface points within this of the outermost one
+  side_min_u: 0.6               # [-] a side contact must lie beyond this fraction of the half width
+  max_rise_mm: 6.0              # [mm] a side contact may sit at most this far above the front
+                                #   contact; more means the line ran up the glass.  source: the
+                                #   2026-11-05 runs read 2.7-3.7 mm (view angle + surface slope)
+  ref_height_mm: 23.0           # [mm] fountain reference region: this far above the lip (300 px)
+  ref_rows_mm: [5.0, 12.0]      # [mm] 2026-11-15: fountain reference rows below the lip, inside the cone
+                                #   (replaces ref_height_mm): at MS the fountain barely clears the lip, so
+                                #   the 23 mm above it held almost no motion (median 0.2 vs ~42 in the cone)
+  cone_scan_half_width: 0.7     # [-] cone edges are searched from the axis out to this fraction of
+                                #   the column mask's width at the lip (keeps tubing at the frame
+                                #   edge out).  source: 2026-11-05 framing
+  dark: 110                     # [0-255] background beside a silhouette edge must be darker than
+                                #   this.  source: 2026-11-05 lighting; raise for a brighter background
+  band_skip_mm: 4.6             # [mm] the cone-edge and surface searches start this far below the
+                                #   lip (below the interface band)
+  axis_from: column             # 2026-11-15: axis from the column tube's outer silhouette edges (cone: the
+                                #   default, from the cone silhouette against a dark background)
+  column_rows_mm: [3.0, 40.0]   # [mm] tube edges measured over this range above the lip
+  cone_half_angle_deg: 29.8     # [deg] cone silhouette lines at this angle to the axis.  source:
+                                #   Apparatus F4-F7 (2 x 29.8 deg measured)
+  cone_rows_mm: [4.6, 14.0]     # [mm] below the lip: rows over which each line's offset is fitted
+  cone_band: [0.40, 0.60]       # [-] offset search, as fractions of the tube's outer width at the lip
+
+cone_mask:                      # mask_<run>_cone.png: column + cone interior, interface band masked
+  enabled: true                 # false: use the hand-drawn column masks as they are
+  inset_mm: 2.3                 # [mm] cone area kept this far inside the cone's outer silhouette
+                                #   (glass wall and its refraction; 30 px at 12.9 px/mm)
+  band_min_mm: 4.6              # [mm] interface band: at least this far below the column mask's
+                                #   bottom edge.  source: 2026-11-09 check, the faint lower lip arc
+                                #   sits ~55 px below the edge; re-check with a level camera, where
+                                #   the lip is seen edge-on and the band can be thinner
+  band_search_mm: 7.0           # [mm] search depth for the band's lower edge (90 px)
+  band_margin_mm: 0.5           # [mm] extra masked below the last band edge found (6 px)
+  band_edge_frac: 0.2           # [-] a band edge is a row whose vertical gradient exceeds this
+                                #   fraction of the strongest in the search
+  axis_band_mm: 11.6            # [mm] band thickness is measured within this distance of the axis

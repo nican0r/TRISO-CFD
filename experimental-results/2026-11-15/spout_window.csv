@@ -1,0 +1,10 @@
+run,px_per_mm,axis_a,axis_b,roll_deg,bed_surface_row,window_top_row,R_c_mm,H_mm,grid_nrow,grid_ncol,side_row_L,side_used_L,side_row_R,side_used_R,front_row,front_minus_side_mm,surface_points,lip_row,clip
+IS04_S,11.815,0.004425,536.43,0.25,1100.5,552.2,25.50,46.41,91,100,1126.0,0,1100.5,1,1115.0,1.23,98,898,/Users/nelsonpereira/Downloads/IS04/IMG_2384.MOV
+IS05_S,11.806,0.003021,525.32,0.17,1131.0,583.1,25.50,46.41,91,100,1160.0,0,1131.0,1,1152.0,1.78,95,922,/Users/nelsonpereira/Downloads/IS05/IMG_2389.MOV
+IS06_S,11.776,0.003337,531.68,0.19,1142.5,596.0,25.50,46.41,91,100,1176.0,0,1142.5,1,1160.0,1.49,96,937,/Users/nelsonpereira/Downloads/IS06/IMG_2393.MOV
+MS04_S,11.788,0.004521,534.78,0.26,1098.5,551.4,25.50,46.41,91,100,1120.5,0,1098.5,1,1103.0,0.38,82,897,/Users/nelsonpereira/Downloads/MS04/IMG_2383.MOV
+MS05_S,11.747,0.003872,532.19,0.22,1142.0,596.8,25.50,46.41,91,100,1164.5,0,1142.0,1,1155.0,1.11,92,943,/Users/nelsonpereira/Downloads/MS05/IMG_2388.MOV
+MS06_S,11.793,0.003432,524.62,0.20,1122.5,575.2,25.50,46.41,91,100,1142.5,0,1122.5,1,1129.0,0.55,93,921,/Users/nelsonpereira/Downloads/MS06/IMG_2391.MOV
+OS04_S,11.780,0.004747,518.35,0.27,1116.0,569.3,25.50,46.41,91,100,1151.0,0,1116.0,1,1144.0,2.38,50,898,/Users/nelsonpereira/Downloads/OS04/IMG_2385.MOV
+OS05_S,11.800,0.002853,525.69,0.16,1130.5,582.9,25.50,46.41,91,100,1165.0,0,1130.5,1,1154.0,1.99,96,924,/Users/nelsonpereira/Downloads/OS05/IMG_2390.MOV
+OS06_S,11.794,0.002340,521.94,0.13,1129.0,581.6,25.50,46.41,91,100,1168.5,0,1129.0,1,1155.5,2.25,86,918,/Users/nelsonpereira/Downloads/OS06/IMG_2395.MOV

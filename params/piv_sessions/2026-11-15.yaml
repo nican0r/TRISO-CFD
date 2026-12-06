@@ -1,0 +1,53 @@
+# PIV session 2026-11-15 (Sessions S02): spouted-bed rig, 60 g of 0.8 mm SS304, compressed air through the
+# 3-30 LPM rotameter; window S = iPhone 16e 240 fps slo-mo, level camera at the rim, paper diffuser backlight.
+# Read by src/experiment/piv_session.py. Paths: absolute, ~/..., or relative to raw_root.
+session: "2026-11-15"
+results_dir: experimental-results/2026-11-15
+
+spout:                                     # window S: iPhone, 240 fps slo-mo, portrait
+  raw_root: ~/Downloads                    # each run's folder: <raw_root>/<run>/
+  runs:
+    # clip: the original IMG_xxxx.MOV (not the IMG_E edit). mask: column mask made from each run's own
+    # background (open between the tube's outer silhouette edges minus 38 px ~ 3.2 mm, i.e. the 2 mm wall
+    # plus its refraction; bottom edge 2 px above the top of the lip band, fitted per run; top at row 140),
+    # checked by eye 2026-11-16. px_per_mm: grid frame (grid_calibration/IMG_2382.MOV -> grid_S.png,
+    # 1 mm and 5 mm lines above the lip, vertical: 11.70 px/mm) x the run's factor (tube outer width in
+    # the run's background / in the grid frame); the phone was moved between runs (lip row 897-949 px).
+    # skip_start_s / skip_end_s: every clip starts with a hand-held slate card (gone after 1.9-4.1 s) and
+    # then ~2 s of brightness settling (exposure); skip_start = settled + 0.5 s (from |frame - background|
+    # sampled at 8 fps); skip_end gives every run the same 26.0 s window (the shortest clips allow 26.06 s).
+    MS04_S: {clip: MS04/IMG_2383.MOV, mask: MS04/mask_MS04_S.png, px_per_mm: 11.788, skip_start_s: 4.25, skip_end_s: 2.023, notes: "grid 11.70 x 1.0076"}
+    MS05_S: {clip: MS05/IMG_2388.MOV, mask: MS05/mask_MS05_S.png, px_per_mm: 11.747, skip_start_s: 5.5, skip_end_s: 1.078, notes: "grid 11.70 x 1.0040"}
+    MS06_S: {clip: MS06/IMG_2391.MOV, mask: MS06/mask_MS06_S.png, px_per_mm: 11.793, skip_start_s: 4.5, skip_end_s: 22.297, notes: "grid 11.70 x 1.0080; IMG_2391 (14:07:51) goes with MS06_W (14:07:50); was filed as IS06 until 2026-11-19"}
+    IS04_S: {clip: IS04/IMG_2384.MOV, mask: IS04/mask_IS04_S.png, px_per_mm: 11.815, skip_start_s: 5.25, skip_end_s: 1.057, notes: "grid 11.70 x 1.0098"}
+    IS05_S: {clip: IS05/IMG_2389.MOV, mask: IS05/mask_IS05_S.png, px_per_mm: 11.806, skip_start_s: 5.5, skip_end_s: 19.225, notes: "grid 11.70 x 1.0090"}
+    IS06_S: {clip: IS06/IMG_2393.MOV, mask: IS06/mask_IS06_S.png, px_per_mm: 11.776, skip_start_s: 4.75, skip_end_s: 38.872, notes: "grid 11.70 x 1.0065; 69.6 s clip, 4.75-30.75 s used; IMG_2393 (14:12:51) goes with IS06_W (14:12:50); was filed as MS06 until 2026-11-19"}
+    OS04_S: {clip: OS04/IMG_2385.MOV, mask: OS04/mask_OS04_S.png, px_per_mm: 11.780, skip_start_s: 4.5, skip_end_s: 12.528, notes: "grid 11.70 x 1.0068"}
+    OS05_S: {clip: OS05/IMG_2390.MOV, mask: OS05/mask_OS05_S.png, px_per_mm: 11.800, skip_start_s: 6.75, skip_end_s: 20.342, notes: "grid 11.70 x 1.0086"}
+    OS06_S: {clip: OS06/IMG_2395.MOV, mask: OS06/mask_OS06_S.png, px_per_mm: 11.794, skip_start_s: 6.75, skip_end_s: 11.833, notes: "grid 11.70 x 1.0081"}
+
+wall:                                      # window W: Raspberry Pi camera, pivcam.py export (png_stride<N>, rotated 90 cw)
+  raw_root: ~/Documents/GitHub/Personal_Projects/Nuclear/TRISO-CFD/experimental-data.nosync/2026-11-15/W
+  runs:
+    # frames: every frame at 10 fps (stride 1 = 100 ms), except MS04_W, recorded at 40 fps (stride 4 = 100 ms).
+    # Windows: MS 90 s (900 frames), IS and OS 60 s (600); IS04_W was recorded for 90 s and only its first
+    # 60 s are exported, so the IS replicates match. MS05_W: the 13:53 recording (90 s, the one filmed with the
+    # MS05 iPhone clip); the 13:46 one (60 s) is not used. run_index.csv logs gas N2 (pivcam default); it was air.
+    # px_per_mm: calib_W patch (20261115-122328_test_calib_W/frame_mid.png, rotated as the export), 1 mm lines
+    # along the wall in the patch's lower, flat half: 33.0-33.5 px/mm (33.0 used); the upper half is creased and
+    # reads 25-31. Cross-checks: 1 mm lines across the wall 32.3; ball-lattice row spacing 22-27 px (0.71 mm for
+    # touching 0.822 mm balls -> 31-35 px/mm). Uncertainty ~ +-8 %.
+    # roi_xywh: the patch's columns (x 330-970) from row 730 to its bottom (1040): the part of the patch below the
+    # bed surface in every run (frame-to-frame change drops to the packed-bed level at rows ~600 MS, ~660 IS,
+    # ~700 OS). The full patch box (330 460 640 580) reached into the falling fountain. Chosen 2026-11-18; the
+    # ROI center sits ~4.7 mm lower along the wall than the patch center, so crop the simulation's W window to match.
+    # Camera did not move: bottom clamp ring within 1 px from the calib frame (12:23) to OS06 (14:22).
+    MS04_W: {frames: 20261115-132422_run_MS04_W/png_stride4, px_per_mm: 33.0, roi_xywh: "330 730 640 310", notes: "40 fps, stride 4 (100 ms)"}
+    MS05_W: {frames: 20261115-135444_run_MS05_W/png_stride1, px_per_mm: 33.0, roi_xywh: "330 730 640 310"}
+    MS06_W: {frames: 20261115-140928_run_MS06_W/png_stride1, px_per_mm: 33.0, roi_xywh: "330 730 640 310"}
+    IS04_W: {frames: 20261115-133625_run_IS04_W/png_stride1, px_per_mm: 33.0, roi_xywh: "330 730 640 310", notes: "first 60 s of 90 s"}
+    IS05_W: {frames: 20261115-135915_run_IS05_W/png_stride1, px_per_mm: 33.0, roi_xywh: "330 730 640 310"}
+    IS06_W: {frames: 20261115-141356_run_IS06_W/png_stride1, px_per_mm: 33.0, roi_xywh: "330 730 640 310"}
+    OS04_W: {frames: 20261115-134213_run_OS04_W/png_stride1, px_per_mm: 33.0, roi_xywh: "330 730 640 310", notes: "recorded at 10 fps, not the planned 20: check the displacement per pair"}
+    OS05_W: {frames: 20261115-140417_run_OS05_W/png_stride1, px_per_mm: 33.0, roi_xywh: "330 730 640 310", notes: "recorded at 10 fps, not the planned 20: check the displacement per pair"}
+    OS06_W: {frames: 20261115-142232_run_OS06_W/png_stride1, px_per_mm: 33.0, roi_xywh: "330 730 640 310", notes: "recorded at 10 fps, not the planned 20: check the displacement per pair"}

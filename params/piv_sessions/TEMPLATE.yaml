@@ -1,0 +1,19 @@
+# PIV session template: copy to params/piv_sessions/<YYYY-MM-DD>.yaml and fill in.
+# Read by src/experiment/piv_session.py. Paths: absolute, ~/..., or relative to raw_root.
+session: "YYYY-MM-DD"
+results_dir: experimental-results/YYYY-MM-DD   # relative to the repo root
+
+spout:                                     # window S: iPhone 240 fps slo-mo
+  raw_root: ~/Downloads/YYYY-MM-DD         # each run's folder: <raw_root>/<run>/
+  runs:
+    # Per run, in its folder: the video and the hand-drawn column mask (white = masked; the
+    # bottom edge goes along the top of the cone-column interface band). bg_<run>.png is made
+    # if missing. px_per_mm from the session's grid frame; skip_start_s / skip_end_s cut the
+    # startup and the stop.
+    MS01_S: {clip: MS01_S/IMG_0000.MOV, mask: MS01_S/mask_MS01_S.png, px_per_mm: 0.0, skip_start_s: 1.5, skip_end_s: 1.0}
+
+wall:                                      # window W: Pi camera, pivcam.py export
+  raw_root: ~/piv_runs
+  runs:
+    # frames: the pivcam export folder (frame_*.png + timestamps.csv) at the stride for PIV.
+    MS01_W: {frames: YYYYMMDD-HHMMSS_run_MS01_W/png_stride4, px_per_mm: 0.0, roi_xywh: "x y w h"}

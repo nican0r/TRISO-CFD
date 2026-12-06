@@ -1,0 +1,19 @@
+run,window,frames_folder,mask_file,dt_file,px_per_mm,roi_xywh,notes
+MS01_S,S,/Users/nelsonpereira/Downloads/MS01_S/MS01_S_out,/Users/nelsonpereira/Downloads/MS01_S/mask_MS01_S.png,/Users/nelsonpereira/Downloads/MS01_S/MS01_S_out/pairs.csv,12.918,,Run log scale (13.24 x 0.9757); column mask
+MS02_S,S,/Users/nelsonpereira/Downloads/MS02_S/MS02_S_out,/Users/nelsonpereira/Downloads/MS02_S/mask_MS02_S.png,/Users/nelsonpereira/Downloads/MS02_S/MS02_S_out/pairs.csv,13.022,,column mask
+MS03_S,S,/Users/nelsonpereira/Downloads/MS03_S/MS03_S_out,/Users/nelsonpereira/Downloads/MS03_S/mask_MS03_S.png,/Users/nelsonpereira/Downloads/MS03_S/MS03_S_out/pairs.csv,13.040,,column mask
+IS01_S,S,/Users/nelsonpereira/Downloads/IS01_S/IS01_S_out,/Users/nelsonpereira/Downloads/IS01_S/mask_IS01_S.png,/Users/nelsonpereira/Downloads/IS01_S/IS01_S_out/pairs.csv,13.084,,column mask
+IS02_S,S,/Users/nelsonpereira/Downloads/IS02_S/IS02_S_out,/Users/nelsonpereira/Downloads/IS02_S/mask_IS02_S.png,/Users/nelsonpereira/Downloads/IS02_S/IS02_S_out/pairs.csv,12.921,,column mask
+IS03_S,S,/Users/nelsonpereira/Downloads/IS03_S/IS03_S_out,/Users/nelsonpereira/Downloads/IS03_S/mask_IS03_S.png,/Users/nelsonpereira/Downloads/IS03_S/IS03_S_out/pairs.csv,12.918,,column mask
+OS01_S,S,/Users/nelsonpereira/Downloads/OS01_S/OS01_S_out,/Users/nelsonpereira/Downloads/OS01_S/mask_OS01_S.png,/Users/nelsonpereira/Downloads/OS01_S/OS01_S_out/pairs.csv,12.926,,column mask
+OS02_S,S,/Users/nelsonpereira/Downloads/OS02_S/OS02_S_out,/Users/nelsonpereira/Downloads/OS02_S/mask_OS02_S.png,/Users/nelsonpereira/Downloads/OS02_S/OS02_S_out/pairs.csv,12.860,,stop starts 1.8 s before the end; column mask
+OS03_S,S,/Users/nelsonpereira/Downloads/OS03_S/OS03_S_out,/Users/nelsonpereira/Downloads/OS03_S/mask_OS03_S.png,/Users/nelsonpereira/Downloads/OS03_S/OS03_S_out/pairs.csv,12.841,,column mask
+MS01_W,W,/Users/nelsonpereira/piv_runs/20261105-144852_run_MS01_W/png_stride4,,/Users/nelsonpereira/piv_runs/20261105-144852_run_MS01_W/png_stride4/timestamps.csv,36.400,380 630 660 740,
+MS02_W,W,/Users/nelsonpereira/piv_runs/20261105-145715_run_MS02_W/png_stride4,,/Users/nelsonpereira/piv_runs/20261105-145715_run_MS02_W/png_stride4/timestamps.csv,36.400,380 630 660 740,
+MS03_W,W,/Users/nelsonpereira/piv_runs/20261105-150006_run_MS03_W/png_stride4,,/Users/nelsonpereira/piv_runs/20261105-150006_run_MS03_W/png_stride4/timestamps.csv,36.400,380 630 660 740,
+IS01_W,W,/Users/nelsonpereira/piv_runs/20261105-150430_run_IS01_W/png_stride4,,/Users/nelsonpereira/piv_runs/20261105-150430_run_IS01_W/png_stride4/timestamps.csv,36.400,380 630 660 740,
+IS02_W,W,/Users/nelsonpereira/piv_runs/20261105-150701_run_IS02_W/png_stride4,,/Users/nelsonpereira/piv_runs/20261105-150701_run_IS02_W/png_stride4/timestamps.csv,36.400,380 630 660 740,
+IS03_W,W,/Users/nelsonpereira/piv_runs/20261105-150900_run_IS03_W/png_stride4,,/Users/nelsonpereira/piv_runs/20261105-150900_run_IS03_W/png_stride4/timestamps.csv,36.400,380 630 660 740,
+OS01_W,W,/Users/nelsonpereira/piv_runs/20261105-151201_run_OS01_W/png_stride2,,/Users/nelsonpereira/piv_runs/20261105-151201_run_OS01_W/png_stride2/timestamps.csv,36.400,380 630 660 740,stride 2 (50 ms): at OS flow the wall moves too far in 100 ms for the 12 px limit
+OS02_W,W,/Users/nelsonpereira/piv_runs/20261105-151652_run_OS02_W/png_stride1,,/Users/nelsonpereira/piv_runs/20261105-151652_run_OS02_W/png_stride1/timestamps.csv,36.400,380 630 660 740,stride 1 (25 ms): the wall moved ~4.4 mm/s
+OS03_W,W,/Users/nelsonpereira/piv_runs/20261105-151948_run_OS03_W/png_stride2,,/Users/nelsonpereira/piv_runs/20261105-151948_run_OS03_W/png_stride2/timestamps.csv,36.400,380 630 660 740,stride 2 (50 ms)
