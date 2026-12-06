@@ -1,0 +1,13 @@
+case_index,axis,label,sort_key,dP_bed_Pa_mean,psd_peak_hz,vg_centerline_mean_m_s
+0,baseline,baseline,0.0,-472.43742501666287,0.9765625,6.093493384981115
+1,flow,U/U_ms=1.1,1.1,-703.4513777777778,0.9765625,1.632493687622222
+2,flow,U/U_ms=1.3,1.3,-639.1676649633414,0.9765625,3.412429720684292
+3,flow,U/U_ms=1.5,1.5,-870.5875427682735,0.9765625,3.8510440245945343
+4,flow,U/U_ms=1.7,1.7,,,
+5,gas,ar_20C,5.0,,,
+6,gas,ar_1300C,6.0,,,
+7,gas,ar_h2_1300C,7.0,,,
+8,density,10800 kg/m^3,10800.0,,,
+9,drag,GIDASPOW_BLEND,9.0,,,
+10,restitution,en1=0.80,0.8,,,
+11,restitution,en1=0.90,0.9,,,
