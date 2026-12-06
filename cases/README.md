@@ -14,8 +14,8 @@ this file does not replace them.
 
 | Path | Content | In git |
 |---|---|---|
-| `cases/<group>/<run>/` | Deck (`*.mfx`), `gridmap.dat`, `manifest.json`, `run.sh` | yes (the 15 drag-screen run folders are still untracked) |
-| `cases/run-inventory.tsv` | Every run folder that held output: file count, bytes, dates, S3 prefix, and how many local files matched S3 by name and size | yes, once committed |
+| `cases/C26_3d/<run>/` | Deck (`*.mfx`), `gridmap.dat`, `manifest.json`, `run.sh` for the primary sweeps, the drag-closure screen and the earlier inlet layouts | yes |
+| `cases/run-inventory.tsv` | Every C26 run folder that held output on 2026-12-02: file count, bytes, dates, S3 prefix, and how many local files matched S3 by name and size. It still lists the smoke and timing folders removed on 2026-12-06 | yes |
 | `results/run_log.csv` | One row per run and per Batch submission, with scores and findings | yes |
 | `results/*_apex_v232*`, `*_fullface_*nointerp_v232*`, `c26_pivlab_rerun*` | Primary-sweep scores, maps and figures | yes |
 | other `results/c26_*.csv`, `fig_*.png` | Scores and comparison tables for the non-primary runs | no (local, `.gitignore` "primary results only") |
@@ -74,23 +74,30 @@ Neither closure matches at all three flows. The numbers come from
 
 `_massonly`, `_massonly_axisface`, `_momentum24` (c01–c09 each),
 `c02_momentum24_nointerp`, `c02_point_v232`, `c02_point_mom_v232`,
-`c02_apex_mom_v232`, plain `c01`, and their smokes. These are the layouts that
+`c02_apex_mom_v232`, plain `c01`, and the smokes the acceptance criteria name.
+These are the layouts that
 led to the two primary inlets; none matched C26. Why each was dropped is in
 [file 04](../implementation-steps/04-gas-inlet-layouts.md) and the "Dead ends"
 list in file 09. Per-run numbers are in `results/run_log.csv`; the comparison
 tables `results/c26_compare_*.csv` are local only. Their raw output had already
 been removed from this checkout; it is in S3.
 
-### Local smoke, timing and pre-C26 runs
+### Run folders removed on 2026-12-06
 
-- `C26_3d/c01_smoke_r3`…`r6`, `c01_massonly_axisface_smoke`, `c02_smoke`,
+The repository was reduced to the C26 work on 2026-12-06. These run folders
+were removed from the branch; their decks are at tag `archive/pre-cleanup`.
+
+- C26 smoke, timing and check runs that nothing else cites: `c01_smoke`,
+  `c01_smoke_r2`, `c01_smoke_r5_dpvm_noclip`, `c01_smoke_r5_noclip`,
+  `c01_smoke_r6_clip030`, `c01_massonly_axisface_smoke`, `c02_smoke`,
   `c04_massonly_smoke`, `c07_smoke`, `c07_massonly_smoke`, `c07_q18_smoke`,
-  `c09_smoke`, `c01_stl_h_timing`, `c01_stl_q_timing`: short local deck checks
-  from 2026-10-17 to 10-21. Findings are in `run_log.csv`.
-- `fb_sweep/u0p30_base`…`u2p00_base`: the 2D flat-bottom fluidization sweep
-  of 2026-10-03 (`results/fb_sweep_dp.csv`, `fig_d7_fluidization_curve.png`).
-- `V_2d/day9`: the 2D Case V smoke of 2026-10-07 (3 s reached, 94.1 %
-  retention, pressure spectrum peak 1.60 Hz; `results/fig_d9_*`).
+  `c09_smoke`, `c01_stl_h_timing`, `c01_stl_q_timing`, `c01_gridmap_check`,
+  `c01_aws4_timing`, `c01_aws9_timing`, `c02_apex_dry`. Their findings are in
+  `run_log.csv`. The smokes that `params/c26_acceptance.yaml` or a parameter's
+  source comment names were kept.
+- Pre-C26 runs: `fb_sweep/` (the 2D flat-bottom fluidization sweep of
+  2026-10-03), `V_2d/day9` (the 2D Case V smoke of 2026-10-07), `V_3d/` and
+  `tut_tfm2d/`. Their run-log rows were removed with them.
 
 ## Getting the raw output back
 
@@ -111,8 +118,8 @@ by name and size, and the bucket has no lifecycle rule, so nothing expires.
 | smokes and timing: `c01_smoke`, `c01_smoke_r2`, `c01_gridmap_check`, `c01_aws4_timing`, `c01_aws9_timing`, `c02_apex_smoke03`, `c02_momentum24_nointerp_smoke03`, `c02_point_v232_smoke05`, `c02_point_mom_v232_smoke05` | one run each | 0.1–0.8 GB each |
 
 All C26 runs together are 59 GB in S3. The same bucket holds the Case V/D runs
-(`results/day10*`, `day11`, `sweep/D_sweep13/`, documented on branch
-`case-v-d-day10-13` in `results/README.md`) and the PIV-rig runs
+(`results/day10*`, `day11`, `sweep/D_sweep13/`, documented at tag
+`archive/case-v-d-day10-13` in `results/README.md`) and the PIV-rig runs
 (`results/a1`…`w2`, branch `piv-rig-model`).
 
 ### Instructions for an agent
@@ -161,6 +168,6 @@ All C26 runs together are 59 GB in S3. The same bucket holds the Case V/D runs
 
 The local smoke, timing, `fb_sweep` and `V_2d/day9` runs listed above never
 went to S3 (about 4.6 GB). Their output is gone; re-run them from the decks
-with the `triso-cfd/mfix:23.2` image (file 06) if needed. The generated
+at tag `archive/pre-cleanup` if needed. The generated
 `geometry_0001.stl` in each run folder is rebuilt by `src/make_stl.py` and is
 also in S3 under `cases/<run>/`.

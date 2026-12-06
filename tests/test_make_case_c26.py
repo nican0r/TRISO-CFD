@@ -18,7 +18,13 @@ from src.make_case_c26 import (
 )
 
 C26_TEMPLATE = REPO_ROOT / "cases" / "C26_3d" / "template_dem.mfx.j2"
-V3D_DEM_TEMPLATE = REPO_ROOT / "cases" / "V_3d" / "template_dem.mfx.j2"
+# Keywords verified for the earlier Case V DEM template, which the C26 template
+# was built from (one per line; the list's header says where it came from).
+VERIFIED_BASELINE = REPO_ROOT / "tests" / "data" / "verified_keywords_dem_baseline.txt"
+BASELINE_KEYWORDS = {
+    ln.strip() for ln in VERIFIED_BASELINE.read_text().splitlines()
+    if ln.strip() and not ln.startswith("#")
+}
 
 # Keywords introduced by the C26 template, each checked against the
 # installed MFiX 26.1.2 source on 2026-10-16 (CLAUDE.md rule 1; file/line
@@ -489,9 +495,9 @@ def test_deck_point_source_is_one_axis_cell_box(tmp_path, p01_odd):
 
 
 def test_deck_keywords_are_verified(tmp_path):
-    """CLAUDE.md rule 1: every keyword is either already in the verified
-    V_3d DEM template or in the 2026-10-16 C26 verified list."""
-    allowed = _keywords(V3D_DEM_TEMPLATE.read_text()) | C26_NEW_KEYWORDS
+    """CLAUDE.md rule 1: every keyword is either in the verified
+    DEM baseline list or in the 2026-10-16 C26 verified list."""
+    allowed = BASELINE_KEYWORDS | C26_NEW_KEYWORDS
     for cid in ("c01", "c04", "c07", "c09"):
         text, _ = _render(tmp_path, cid)
         unknown = _keywords(text) - allowed
@@ -587,7 +593,7 @@ def test_axis_on_face_deck(tmp_path, p01_face):
                         ("ps_z_b", p["z_min_m"]), ("ps_z_t", p["z_min_m"])):
         n = (v[key] - origin) / dx
         assert n == pytest.approx(round(n), abs=1e-6)       # on grid lines
-    allowed = _keywords(V3D_DEM_TEMPLATE.read_text()) | C26_NEW_KEYWORDS
+    allowed = BASELINE_KEYWORDS | C26_NEW_KEYWORDS
     assert not (_keywords(text) - allowed)
 
 

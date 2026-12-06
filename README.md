@@ -14,6 +14,24 @@ Coating uniformity depends on how evenly particles cycle through the
 spout and fountain. This project models that particle motion; it has no
 chemistry and no heat transfer.
 
+## Two stages, two branches
+
+The project was built in two stages, and each has its own branch.
+
+| Branch | Stage | Contents |
+|---|---|---|
+| `main` (this one) | 1. Replicate C26 | A rebuild of C26's own model (argon, YSZ surrogate particles, C26's parameters), scored against C26's published PIV maps. It also holds the sweeps run around that model with C26's parameters: coating stage and bed charge. |
+| `piv-rig-model` | 2. Extend to the rig experiment | The same model moved to the project's own benchtop rig: stainless-steel balls spouted with compressed air, compared with PIV measured on that rig. It is built on top of `main` and adds the rig geometry and cases, the experiment-side PIV pipeline and its results, and `implementation-steps/10-piv-rig-model.md`. |
+
+Everything below describes stage 1. For stage 2, run
+`git switch piv-rig-model` and read file 10 there.
+
+Work from before C26 (correlations, a 2D fluidized bed, and the ORNL/UTK
+"Case V" spouted bed that was never validated) is summarized in
+[file 01](implementation-steps/01-background-and-history.md). Its code,
+cases and plan were removed from the branches on 2026-12-06 and are kept
+under the tags `archive/pre-cleanup` and `archive/case-v-d-day10-13`.
+
 ## What is simulated
 
 The benchmark is C26: Conry, Dal Forno Chuahy, Oyedeji, Finney, Heldt &
@@ -124,4 +142,4 @@ contributors and agents are in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 - Marshall et al. (2017): TRISO layer thicknesses and densities used for
   c04–c07.
 - MFiX: https://mfix.netl.doe.gov/. Earlier project references (Case V,
-  ORNL/UTK mockup) are in [PLAN.md](PLAN.md).
+  ORNL/UTK mockup) are in `PLAN.md` at tag `archive/pre-cleanup`.

@@ -1,7 +1,7 @@
 """Cantera-based gas property helpers.
 
 Uses the gri30 mechanism (bundled with Cantera). gri30 includes AR, H2, N2, O2
-with transport data — sufficient for the coater cold/hot cases in PLAN.md 1.3.
+with transport data — sufficient for the cold and coating-temperature gas cases.
 """
 
 from __future__ import annotations

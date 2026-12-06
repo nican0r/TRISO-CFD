@@ -1,40 +1,8 @@
-# Numerics / CFD-mesh sanity-check inputs.
-# Used by src/cfl_check.py to sanity-check MFiX time-step choices before runs.
-# All values SI.
-#
-# source: implementation-steps/day-3.md
-#   ("inlet jet of ~20 m/s and cells of 1 mm, what dt does CFL < 0.5 require?")
-
-spout_cfl_example:
-  u_max_m_per_s: 20.0    # expected peak velocity in the spout (inlet jet) [m/s]
-                         # source: day-3.md; representative of Case V/D inlet jet
-                         #         through the 9.5 mm orifice.  assumed order of
-                         #         magnitude, refined once a case is run.
-  dx_m: 1.0e-3           # characteristic cell edge length [m]  (1 mm)
-                         # source: day-3.md; a reasonable target for the
-                         #         spout / near-inlet region of the 0.050 m ORNL/UTK bed.
-  cfl_target: 0.5        # CFL upper bound for the sanity check [-]
-                         # source: day-3.md ("CFL < 0.5"); standard explicit-
-                         #         solver stability margin.
-
-# Day-10 V_3d (3D cut-cell PIC) solver time-step controls.  Moved out of
-# src/make_case.py (where they were hard-coded) on 2026-10-16 per CLAUDE.md
-# rule 2; values unchanged from the R1-R4 decks so the R5 STL-membrane fix
-# can be smoke-tested in isolation (notes/day10_r5_orifice_clog.md).
-# NOTE: dt_max_s = 1e-3 exceeds the spouted-bed recipe Rule 9 bound
-# (0.5 * dx / U_in = 1.7e-5 s at dx = 1 mm, U_in = 30 m/s); R4 reached
-# dt = 2.9e-4 s (CFL ~ 9) before its t = 30 ms collapse.  Revisit with the
-# R5 smoke dt/NIT data before any cloud run.
-spouted_bed_V_3d_numerics:
-  dt_s: 1.0e-4           # initial MFiX time step DT [s]
-                         # source: assumed; carried over from R1-R4 decks
-  dt_max_s: 1.0e-3       # MFiX DT_MAX ceiling for the adaptive step [s]
-                         # source: assumed; carried over from R1-R4 decks
-                         #         (see Rule-9 note above)
+# Time-step and output controls for the C26 benchmark.  All values SI.
 
 # Case C26 (Conry et al. 2026) time-step controls.  dt_max is derived PER
 # CASE as min(dt_max_paper_s, cfl_target * dx / U_nozzle): the C26 step capped
-# by spouted-bed recipe Rule 9, not copied from the V_3d decks.  See
+# by spouted-bed recipe Rule 9, not copied from the earlier Case V decks.  See
 # notes/c26_conry2026_case.md.
 spouted_bed_C26_3d_numerics:
   dt_max_paper_s: 1.0e-5 # C26 time step [s]; dt_max = min(this, Rule 9 bound)
@@ -47,9 +15,9 @@ spouted_bed_C26_3d_numerics:
   dt_min_s: 1.0e-7       # MFiX DT_MIN [s]
                          # source: spouted-bed recipe Rule 9.
   max_nit: 50            # MFiX MAX_NIT [-]
-                         # source: assumed; same as the V_3d decks.
+                         # source: assumed; same as the earlier Case V decks.
   monitor_dt_s: 1.0e-3   # monitor sampling interval [s]
-                         # source: assumed; same as the V_3d decks (1 kHz).
+                         # source: assumed; same as the earlier Case V decks (1 kHz).
   vtk_dt_background_s: 0.05   # cell-field VTK interval over the whole run [s]
                               # source: assumed.
   vtk_dt_particles_s: 0.05    # particle VTK interval over the whole run [s]

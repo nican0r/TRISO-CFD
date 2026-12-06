@@ -15,7 +15,7 @@ quantities of interest.
 
 This project builds that hydrodynamic model in MFiX (NETL's open-source
 multiphase CFD code). It is cold flow only: no chemistry, no heat transfer.
-The goal and scope are in [PLAN.md](../PLAN.md).
+The original goal and scope are in `PLAN.md` at tag `archive/pre-cleanup`.
 
 ## Stages
 
@@ -23,6 +23,11 @@ The project ran as numbered days (the original task specs are in git
 history). Days 1–9 are foundations; Days 10–13 tried to model the
 ORNL/UTK cold-mockup coater ("Case V") and did not succeed; the current
 work is the C26 benchmark (files 02–08).
+
+Only the pieces C26 still uses are on this branch (`src/gasprops.py`,
+`src/correlations.py`, the STL writer and the deck renderer). The other
+Day 1–13 scripts, cases and tests named below were removed on 2026-12-06
+and are at tag `archive/pre-cleanup`.
 
 | Stage | What it established | Status |
 |---|---|---|
@@ -35,7 +40,7 @@ work is the C26 benchmark (files 02–08).
 | Day 8 | Case V 2D template: ORNL/UTK mockup (50 mm column, 60° cone, 4 mm orifice, 54.5 g of 500 µm ZrO₂, 30 m/s air jet). MFiX forbids cut cells in cylindrical coordinates, so a planar slab was used | infrastructure only |
 | Day 9 | 2D TFM smoke to 3 s: spout, fountain and annulus visible; inventory 94.1 % (floor 95 %); slab PSD not physical | qualitative only |
 | Day 10 | 3D Case V: TFM, then MP-PIC, rounds R1–R5 (below) | never validated |
-| Days 11–13 | CGP-DEM residence times and the Case D parameter sweep; on branch `case-v-d-day10-13`, not merged | not completed |
+| Days 11–13 | CGP-DEM residence times and the Case D parameter sweep; at tag `archive/case-v-d-day10-13`, never merged | not completed |
 
 ## Day 10: what the 3D spouted bed taught
 

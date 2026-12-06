@@ -59,14 +59,14 @@ from src.make_case_c26 import (
 from src.make_stl import build_cone_column_stl_implicit
 from src.make_stl_c26_apex import build_cone_column_stl_apex
 from src.make_stl_c26_fullface import build_cone_column_stl_fullface
-from src.run_V_3d_day10 import _parse_nodes, write_runner
+from src.mfix_runner import _parse_nodes, write_runner
 from src.aws.config import C26_MEMORY_MB, PROJECT
 from src.aws.submit import manifest_mfix_version
 
 TEMPLATE = REPO_ROOT / "cases" / "C26_3d" / "template_dem.mfx.j2"
 OUT_ROOT = REPO_ROOT / "cases" / "C26_3d"
 
-# The release behind the laptop's mamba env (src/run_V_3d_day10.py
+# The release behind the laptop's mamba env (src/mfix_runner.py
 # MFIX_SOLVER_*); any other release runs from its Docker image.
 LOCAL_MFIX_VERSION = "26.1.2"
 
